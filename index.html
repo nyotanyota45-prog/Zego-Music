@@ -227,7 +227,9 @@ function showAuth(mode){
   document.getElementById("authTitle").textContent=signup?"Create Account":"Login";
   document.getElementById("signupFields").classList.toggle("hidden",!signup);
   document.getElementById("authButton").textContent=signup?"Create Account":"Login";
-  document.getElementById("switchText").innerHTML=signup
+  document.getElementById("switchText").textContent = signup
+  ? "Una akaunti? "
+  : "Huna akaunti? ";
     ?'Una akaunti? <a href="#" onclick="showAuth(\\'login\\');return false">Login</a>'
     :'Huna akaunti? <a href="#" onclick="showAuth(\\'signup\\');return false">Sign Up</a>';
 }
