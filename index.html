@@ -1,47 +1,39 @@
 
 <!DOCTYPE html>
-<html lang="sw">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZEGO MUSIC | Your Music. Your World.</title>
+<title>ZEGO MUSIC</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#19e68c;--bg:#080b09;--panel:#111713;--muted:#a0aaa4}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:#fff;font-family:Arial,sans-serif}
-header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #202923;position:sticky;top:0;background:#080b09;z-index:5}
-.logo{font-size:27px;font-weight:900;letter-spacing:3px;color:var(--green)}
-nav{display:flex;gap:20px;flex-wrap:wrap}
-nav a{color:#ddd;text-decoration:none;font-size:13px}
-nav a:hover{color:var(--green)}
-.hero{padding:100px 7%;min-height:480px;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 80% 40%,#123d29 0%,#080b09 55%)}
-.hero h1{font-size:clamp(42px,8vw,82px);max-width:750px;line-height:1.05}
-.hero h1 span{color:var(--green)}
-.hero p{color:var(--muted);margin:22px 0;font-size:17px}
-.btn{background:var(--green);color:#06130b;padding:14px 23px;border:0;border-radius:5px;font-weight:bold;cursor:pointer}
-.btn:hover{opacity:.85}
-.btn.secondary{background:transparent;color:var(--green);border:1px solid var(--green)}
-section{padding:65px 7%}
-.section-title{font-size:30px;margin-bottom:18px}
-.section-title span{color:var(--green)}
-.description{color:var(--muted);line-height:1.8;max-width:700px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:28px}
-.card{background:var(--panel);padding:25px;border:1px solid #25332a;border-radius:10px}
-.card h3{color:var(--green);margin-bottom:12px}
-.card p{color:var(--muted);line-height:1.7;font-size:14px}
-.form-wrap{max-width:480px;margin:auto;background:var(--panel);padding:28px;border-radius:12px;border:1px solid #26352c}
-input,select{width:100%;padding:14px;margin:9px 0 15px;background:#080d09;color:white;border:1px solid #34443a;border-radius:5px}
-label{font-size:13px;color:#c8d3cb}
-.form-wrap button{width:100%;margin-top:10px}
-.message{font-size:14px;color:var(--green);margin-top:14px;line-height:1.6}
-.hidden{display:none!important}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:15px;margin:25px 0}
-.stat{background:#101a13;padding:22px;border-radius:8px;border:1px solid #25372b}
-.stat strong{display:block;color:var(--green);font-size:25px;margin-bottom:8px}
-.stat small{color:var(--muted)}
-footer{padding:30px 7%;border-top:1px solid #202923;color:var(--muted);text-align:center;font-size:13px}
-@media(max-width:600px){header{align-items:flex-start;gap:15px;flex-direction:column}nav{gap:13px}.hero{padding-top:75px}}
+*{box-sizing:border-box}
+body{margin:0;background:#080b09;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #202820}
+.logo{font-size:27px;font-weight:bold;color:#35d36b;letter-spacing:2px}
+nav a{color:white;text-decoration:none;margin-left:15px;font-size:13px}
+button{background:#32cf68;color:#061009;border:0;padding:13px 20px;border-radius:7px;font-weight:bold;cursor:pointer}
+button:hover{opacity:.85}
+.hero{text-align:center;padding:85px 20px}
+.hero h1{font-size:48px;margin:0 0 15px}
+.hero h1 span{color:#35d36b}
+.hero p{color:#b7c2b9}
+section{padding:45px 7%;text-align:center}
+.cards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.card{background:#111813;border:1px solid #26352a;padding:25px;border-radius:12px;max-width:280px;flex:1;min-width:220px}
+.card h3{color:#35d36b}
+.auth{max-width:440px;margin:30px auto;background:#111813;padding:25px;border-radius:12px;border:1px solid #26352a}
+input,select{width:100%;padding:14px;margin:8px 0 15px;background:#080b09;border:1px solid #354239;border-radius:7px;color:white}
+label{text-align:left;display:block;color:#c5d0c7;font-size:13px}
+.auth button{width:100%;margin-top:8px}
+.link{color:#35d36b;cursor:pointer;text-decoration:underline}
+#dashboard{max-width:900px;margin:auto}
+.stats{display:flex;gap:15px;flex-wrap:wrap;justify-content:center}
+.stat{background:#111813;padding:25px;border-radius:10px;min-width:170px;border:1px solid #26352a}
+.stat h2{color:#35d36b}
+#message{margin:12px 0;color:#35d36b;font-size:14px}
+footer{text-align:center;padding:30px;color:#829087;border-top:1px solid #202820}
+.hidden{display:none}
 </style>
 </head>
 <body>
@@ -57,229 +49,211 @@ footer{padding:30px 7%;border-top:1px solid #202923;color:var(--muted);text-alig
 </nav>
 </header>
 
-<main>
-<section class="hero" id="home">
-<h1>Your Music.<br><span>Your World.</span></h1>
-<p>A platform built to help artists grow, share and manage their music.</p>
-<div>
-<a href="#signup"><button class="btn">JOIN ZEGO</button></a>
-<a href="#about"><button class="btn secondary">LEARN MORE</button></a>
+<div id="home" class="hero">
+<h1>Your Music. <span>Your World.</span></h1>
+<p>A home for artists, labels and music lovers.</p>
+<button onclick="showSection('signup')">GET STARTED</button>
 </div>
-</section>
 
 <section id="about">
-<h2 class="section-title">ABOUT <span>ZEGO</span></h2>
-<p class="description">
-ZEGO is a music platform concept designed to connect artists with listeners,
-support music distribution and create new opportunities for musicians.
-Our vision is to help African music reach the world.
-</p>
+<h2>ABOUT ZEGO</h2>
+<p>ZEGO is a music platform built to connect artists with their audience.</p>
 </section>
 
 <section id="services">
-<h2 class="section-title">OUR <span>SERVICES</span></h2>
+<h2>OUR SERVICES</h2>
 <div class="cards">
-<div class="card"><h3>Music Distribution</h3><p>Our planned service will help artists distribute music to digital streaming platforms through distribution partners.</p></div>
-<div class="card"><h3>Artist Dashboard</h3><p>A place for artists to manage their profiles and access their account information.</p></div>
-<div class="card"><h3>Direct Music Sales</h3><p>Our planned service will allow artists to offer music directly to their fans.</p></div>
+<div class="card"><h3>Music Distribution</h3><p>Manage your music distribution journey.</p></div>
+<div class="card"><h3>Artist Dashboard</h3><p>Manage your artist profile in one place.</p></div>
+<div class="card"><h3>Direct to Fans</h3><p>Build a closer connection with your listeners.</p></div>
 </div>
 </section>
 
 <section id="signup">
-<h2 class="section-title" style="text-align:center">CREATE YOUR <span>ACCOUNT</span></h2>
-<div class="form-wrap">
-<h3>ZEGO SIGN UP</h3>
+<div class="auth">
+<h2>Create Your Account</h2>
 <form id="signupForm">
 <label>Full Name</label>
-<input id="fullName" type="text" placeholder="Your full name" required>
+<input id="fullName" required>
 <label>Artist / Label Name</label>
-<input id="artistName" type="text" placeholder="Artist or label name" required>
-<label>Email Address</label>
-<input id="signupEmail" type="email" placeholder="Email address" required>
+<input id="artistName" required>
+<label>Email</label>
+<input id="signupEmail" type="email" required>
 <label>Account Type</label>
 <select id="accountType">
 <option value="artist">Artist</option>
-<option value="label">Record Label</option>
+<option value="label">Label</option>
 </select>
 <label>Password</label>
-<input id="signupPassword" type="password" minlength="8" placeholder="At least 8 characters" required>
-<button class="btn" type="submit">CREATE ACCOUNT</button>
-<p id="signupMessage" class="message"></p>
+<input id="signupPassword" type="password" minlength="6" required>
+<button type="submit">CREATE ACCOUNT</button>
 </form>
+<div id="signupMessage"></div>
 </div>
 </section>
 
 <section id="login">
-<h2 class="section-title" style="text-align:center">WELCOME <span>BACK</span></h2>
-<div class="form-wrap">
-<h3>ZEGO LOGIN</h3>
+<div class="auth">
+<h2>Login to ZEGO</h2>
 <form id="loginForm">
-<label>Email Address</label>
-<input id="loginEmail" type="email" placeholder="Email address" required>
+<label>Email</label>
+<input id="loginEmail" type="email" required>
 <label>Password</label>
-<input id="loginPassword" type="password" placeholder="Password" required>
-<button class="btn" type="submit">LOGIN</button>
-<p id="loginMessage" class="message"></p>
+<input id="loginPassword" type="password" required>
+<button type="submit">LOGIN</button>
 </form>
+<p><span class="link" onclick="resetPassword()">Forgot Password?</span></p>
+<div id="loginMessage"></div>
 </div>
 </section>
 
 <section id="dashboard" class="hidden">
-<h2 class="section-title">ARTIST <span>DASHBOARD</span></h2>
-<p class="description" id="welcome"></p>
+<h2>ARTIST DASHBOARD</h2>
+<p id="welcome"></p>
 <div class="stats">
-<div class="stat"><strong>0</strong><small>My Music</small></div>
-<div class="stat"><strong>0</strong><small>Streams</small></div>
-<div class="stat"><strong>TSh 0</strong><small>Earnings</small></div>
+<div class="stat"><h3>My Music</h3><h2>0</h2></div>
+<div class="stat"><h3>Streams</h3><h2>0</h2></div>
+<div class="stat"><h3>Earnings</h3><h2>TSh 0</h2></div>
 </div>
-<div class="card">
-<h3>Account Information</h3>
-<p id="profileInfo"></p>
-<p class="description">Music uploads, distribution, streaming statistics and payments are not yet connected.</p>
-<button class="btn secondary" id="logoutBtn">LOG OUT</button>
-</div>
+<br>
+<button onclick="logout()">LOGOUT</button>
 </section>
-</main>
 
-<footer>
-<p>ZEGO MUSIC © 2026. Your Music. Your World.</p>
-<p>Building opportunities for music creators.</p>
-</footer>
+<footer>ZEGO MUSIC — Your Music. Your World.</footer>
 
 <script>
-// WEKA SUPABASE DETAILS HAPA
 const SUPABASE_URL = "https://yxmfcwutteftpcgvyncf.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_oyB-X_eCQSqQ5u-oTkTP7Q_pDoE3M2V";
+const SUPABASE_PUBLISHABLE_KEY = "WEKA_PUBLISHABLE_KEY_HAPA";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
 
-const signupForm = document.getElementById("signupForm");
-const loginForm = document.getElementById("loginForm");
-
-function showMessage(id, message) {
-  document.getElementById(id).textContent = message;
+function showMessage(id, message, error=false){
+  const el=document.getElementById(id);
+  el.textContent=message;
+  el.style.color=error?"#ff7777":"#35d36b";
 }
 
-async function loadProfile(user) {
-  const {data, error} = await db
+function showSection(id){
+  document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+
+async function saveProfile(user){
+  const {data:existing,error:readError}=await db
     .from("artist_profiles")
-    .select("*")
-    .eq("id", user.id)
+    .select("id")
+    .eq("id",user.id)
     .maybeSingle();
 
-  if (error) throw error;
+  if(readError) throw readError;
 
-  let profile = data;
-
-  if (!profile) {
-    const metadata = user.user_metadata || {};
-    const {data: created, error: insertError} = await db
-      .from("artist_profiles")
-      .insert({
-        id: user.id,
-        artist_name: metadata.artist_name || "Artist",
-        account_type: metadata.account_type || "artist"
-      })
-      .select()
-      .single();
-
-    if (insertError) throw insertError;
-    profile = created;
+  if(!existing){
+    const metadata=user.user_metadata || {};
+    const {error}=await db.from("artist_profiles").insert({
+      id:user.id,
+      artist_name:metadata.artist_name || "Artist",
+      account_type:metadata.account_type || "artist"
+    });
+    if(error) throw error;
   }
-
-  document.getElementById("welcome").textContent =
-    "Welcome to ZEGO, " + (profile.artist_name || "Artist");
-
-  document.getElementById("profileInfo").textContent =
-    "Artist / Label: " + profile.artist_name +
-    " | Account type: " + profile.account_type;
-
-  document.getElementById("dashboard").classList.remove("hidden");
-  document.getElementById("dashboard").scrollIntoView({behavior:"smooth"});
 }
 
-signupForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
+async function openDashboard(user){
+  try{
+    await saveProfile(user);
+    document.getElementById("dashboard").classList.remove("hidden");
+    document.getElementById("welcome").textContent=
+      "Welcome, "+(user.user_metadata?.artist_name || user.email);
+    document.getElementById("dashboard").scrollIntoView({behavior:"smooth"});
+  }catch(error){
+    showMessage("loginMessage",
+      "Profile error: "+error.message,true);
+  }
+}
 
-  showMessage("signupMessage", "Creating your account...");
+document.getElementById("signupForm").addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  showMessage("signupMessage","Creating account...");
 
-  const fullName = document.getElementById("fullName").value.trim();
-  const artistName = document.getElementById("artistName").value.trim();
-  const email = document.getElementById("signupEmail").value.trim();
-  const password = document.getElementById("signupPassword").value;
-  const accountType = document.getElementById("accountType").value;
+  const fullName=document.getElementById("fullName").value.trim();
+  const artistName=document.getElementById("artistName").value.trim();
+  const email=document.getElementById("signupEmail").value.trim();
+  const password=document.getElementById("signupPassword").value;
+  const accountType=document.getElementById("accountType").value;
 
-  const {data, error} = await db.auth.signUp({
+  const {data,error}=await db.auth.signUp({
     email,
     password,
-    options: {
-      data: {
-        full_name: fullName,
-        artist_name: artistName,
-        account_type: accountType
+    options:{
+      emailRedirectTo:location.origin+location.pathname,
+      data:{
+        full_name:fullName,
+        artist_name:artistName,
+        account_type:accountType
       }
     }
   });
 
-  if (error) {
-    showMessage("signupMessage", error.message);
+  if(error){
+    showMessage("signupMessage",error.message,true);
     return;
   }
 
-  if (data.session && data.user) {
-    try {
-      await loadProfile(data.user);
-      showMessage("signupMessage", "Account created successfully.");
-    } catch (e) {
-      showMessage("signupMessage", "Account created. Login to continue.");
-    }
-  } else {
+  if(data.session){
+    await openDashboard(data.user);
+    showMessage("signupMessage","Account created successfully.");
+  }else{
     showMessage("signupMessage",
-      "Account created. Check your email for the confirmation link, then login.");
+      "Account created. Check your email and confirm your account, then Login.");
   }
 });
 
-loginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
+document.getElementById("loginForm").addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  showMessage("loginMessage","Checking login...");
 
-  showMessage("loginMessage", "Logging in...");
+  const email=document.getElementById("loginEmail").value.trim();
+  const password=document.getElementById("loginPassword").value;
 
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
-
-  const {data, error} = await db.auth.signInWithPassword({
+  const {data,error}=await db.auth.signInWithPassword({
     email,
     password
   });
 
-  if (error) {
-    showMessage("loginMessage", error.message);
+  if(error){
+    showMessage("loginMessage",error.message,true);
     return;
   }
 
-  try {
-    await loadProfile(data.user);
-    showMessage("loginMessage", "Login successful.");
-  } catch (e) {
-    showMessage("loginMessage", "Could not load profile: " + e.message);
-  }
+  await openDashboard(data.user);
 });
 
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-  const {error} = await db.auth.signOut();
+async function resetPassword(){
+  const email=document.getElementById("loginEmail").value.trim();
 
-  if (error) {
-    alert(error.message);
+  if(!email){
+    showMessage("loginMessage","Enter your email first.",true);
     return;
   }
 
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+    redirectTo:location.origin+location.pathname
+  });
+
+  if(error){
+    showMessage("loginMessage",error.message,true);
+  }else{
+    showMessage("loginMessage","Password reset link sent. Check your email.");
+  }
+}
+
+async function logout(){
+  await db.auth.signOut();
   document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("login").scrollIntoView({behavior:"smooth"});
-});
-
+  showMessage("loginMessage","You have logged out.");
+}
 </script>
 </body>
 </html>
