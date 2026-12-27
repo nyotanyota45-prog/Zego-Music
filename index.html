@@ -5,274 +5,46 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZEGO Music | Your Music. Your World.</title>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  background: #080808;
-  color: white;
-  font-family: Arial, sans-serif;
-  line-height: 1.6;
-}
-
-header {
-  background: #101010;
-  padding: 20px 6%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  border-bottom: 1px solid #252525;
-}
-
-.logo {
-  font-size: 32px;
-  font-weight: 900;
-  letter-spacing: 3px;
-}
-
-.logo span {
-  color: #00d66b;
-}
-
-.logo small {
-  display: block;
-  font-size: 9px;
-  color: #aaa;
-  letter-spacing: 2px;
-}
-
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-}
-
-nav a {
-  color: white;
-  text-decoration: none;
-  font-size: 13px;
-}
-
-nav a:hover {
-  color: #00d66b;
-}
-
-.hero {
-  text-align: center;
-  padding: 90px 20px;
-  background: linear-gradient(135deg,#101010,#062719);
-}
-
-.hero h1 {
-  font-size: 45px;
-}
-
-.hero h1 span {
-  color: #00d66b;
-}
-
-.hero p {
-  color: #bbb;
-  margin: 15px 0 25px;
-}
-
-.btn {
-  display: inline-block;
-  background: #00d66b;
-  color: black;
-  padding: 12px 25px;
-  text-decoration: none;
-  border-radius: 6px;
-  font-weight: bold;
-}
-
-section {
-  padding: 60px 7%;
-  text-align: center;
-}
-
-h2 {
-  margin-bottom: 15px;
-}
-
-.description {
-  color: #aaa;
-  max-width: 650px;
-  margin: auto;
-}
-
-.packages,
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
-  gap: 18px;
-  margin-top: 30px;
-}
-
-.card {
-  background: #151515;
-  border: 1px solid #292929;
-  padding: 25px;
-  border-radius: 12px;
-}
-
-.card h3 {
-  color: #00d66b;
-  margin-bottom: 10px;
-}
-
-.card p {
-  color: #aaa;
-}
-
-.price {
-  font-size: 24px;
-  margin: 10px 0;
-}
-
-.auth-section {
-  background: #101010;
-  max-width: 700px;
-  margin: 35px auto;
-  border: 1px solid #263c30;
-  border-radius: 15px;
-  padding: 35px 22px;
-}
-
-.auth-section h2 {
-  color: #00d66b;
-}
-
-.auth-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin: 25px 0;
-  flex-wrap: wrap;
-}
-
-.auth-tabs a {
-  background: #222;
-  color: white;
-  padding: 10px 20px;
-  text-decoration: none;
-  border-radius: 6px;
-}
-
-.auth-tabs a:hover {
-  background: #00d66b;
-  color: black;
-}
-
-.auth-form {
-  max-width: 480px;
-  margin: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  text-align: left;
-}
-
-.auth-form label {
-  font-weight: bold;
-}
-
-.auth-form input,
-.auth-form select {
-  width: 100%;
-  padding: 14px;
-  background: #202020;
-  color: white;
-  border: 1px solid #444;
-  border-radius: 7px;
-}
-
-.auth-form button {
-  padding: 14px;
-  background: #00d66b;
-  color: black;
-  border: none;
-  border-radius: 7px;
-  font-weight: bold;
-  margin-top: 12px;
-}
-
-.note {
-  color: #aaa;
-  font-size: 12px;
-  margin-top: 18px;
-}
-
-.dashboard {
-  background: #0b0b0b;
-}
-
-.dashboard-grid .card {
-  text-align: left;
-}
-
-.dashboard-grid .number {
-  font-size: 27px;
-  color: #00d66b;
-  font-weight: bold;
-}
-
-.dashboard-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin: 25px 0;
-}
-
-.dashboard-links a {
-  background: #181818;
-  color: #00d66b;
-  border: 1px solid #333;
-  padding: 12px 18px;
-  border-radius: 6px;
-  text-decoration: none;
-}
-
-footer {
-  text-align: center;
-  background: #101010;
-  color: #888;
-  padding: 25px;
-  border-top: 1px solid #252525;
-}
-
-@media(max-width:600px) {
-  .hero h1 {
-    font-size: 34px;
-  }
-
-  header {
-    justify-content: center;
-    gap: 15px;
-  }
-
-  nav {
-    justify-content: center;
-  }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#080b09;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #202820}
+.logo{font-size:28px;font-weight:900;letter-spacing:3px;color:#27d66b}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+a{color:white;text-decoration:none;font-size:13px}
+a:hover{color:#27d66b}
+button{background:#27d66b;color:#061009;border:0;padding:13px 20px;border-radius:7px;font-weight:bold;cursor:pointer}
+button:hover{background:#19b957}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hero{text-align:center;padding:85px 20px 65px}
+.hero h1{font-size:clamp(38px,8vw,70px);margin:0 0 15px}
+.green{color:#27d66b}
+.hero p{color:#aaa;line-height:1.7}
+section{padding:55px 7%;max-width:1100px;margin:auto}
+h2{font-size:30px}
+.muted{color:#aaa;line-height:1.7}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.card{background:#111812;border:1px solid #26372b;border-radius:12px;padding:24px}
+.card h3{color:#27d66b}
+.price{font-size:25px;font-weight:bold}
+.panel{max-width:520px;margin:25px auto;background:#111812;border:1px solid #26372b;border-radius:12px;padding:25px}
+input,select{width:100%;padding:14px;margin:8px 0 15px;background:#080d09;color:white;border:1px solid #344438;border-radius:7px}
+label{font-size:13px;color:#bbb}
+.panel button{width:100%;margin-top:8px}
+.message{padding:12px;border-radius:7px;margin:12px 0;line-height:1.5;font-size:14px}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat{background:#080d09;padding:18px;border-radius:8px;border:1px solid #26372b}
+.stat strong{display:block;font-size:25px;color:#27d66b;margin-top:8px}
+footer{text-align:center;padding:35px;color:#777;border-top:1px solid #202820}
+.small{font-size:12px;color:#999}
 </style>
 </head>
-
 <body>
 
 <header>
-  <div class="logo">
-    ZE<span>G</span>O
-    <small>YOUR MUSIC. YOUR WORLD.</small>
-  </div>
-
+  <div class="logo">ZEGO</div>
   <nav>
     <a href="#home">HOME</a>
     <a href="#about">ABOUT</a>
@@ -283,171 +55,328 @@ footer {
   </nav>
 </header>
 
+<div id="setupWarning" class="message hidden" style="margin:15px">
+  ZEGO bado haijaunganishwa. Weka Supabase URL na Publishable key kwenye code.
+</div>
+
+<main>
 <section class="hero" id="home">
-  <h1>Your Music. <span>Your World.</span></h1>
-  <p>Take your music beyond borders with ZEGO.</p>
-  <a href="#signup" class="btn">GET STARTED</a>
+  <div class="green">WELCOME TO ZEGO MUSIC</div>
+  <h1>Your Music.<br><span class="green">Your World.</span></h1>
+  <p>Music distribution and artist services.<br>
+  Build your music journey with ZEGO.</p>
+  <a href="#signup"><button>GET STARTED</button></a>
 </section>
 
 <section id="about">
-  <h2>ABOUT ZEGO</h2>
-  <p class="description">
-    ZEGO is a music distribution platform concept
-    designed to help artists and record labels reach
-    a wider audience.
+  <h2>About <span class="green">ZEGO</span></h2>
+  <p class="muted">
+    ZEGO is a platform concept designed to help artists and music labels
+    manage their music journey, artist profiles and future distribution services.
   </p>
 </section>
 
 <section id="packages">
-  <h2>ARTIST PACKAGES</h2>
-  <p class="description">Our proposed membership packages.</p>
-
-  <div class="packages">
+  <h2>Artist <span class="green">Packages</span></h2>
+  <div class="cards">
     <div class="card">
-      <h3>SOLO</h3>
-      <div class="price">TSh 25,000</div>
-      <p>1 Artist</p>
-      <p>Annual package proposal</p>
+      <h3>SOLO</h3><div class="price">TSh 25,000</div>
+      <p class="muted">1 Artist / Year</p>
     </div>
-
     <div class="card">
-      <h3>LABEL STARTER</h3>
-      <div class="price">TSh 100,000</div>
-      <p>Up to 5 Artists</p>
-      <p>Annual package proposal</p>
+      <h3>LABEL STARTER</h3><div class="price">TSh 100,000</div>
+      <p class="muted">Up to 5 Artists / Year</p>
     </div>
-
     <div class="card">
-      <h3>LABEL PRO</h3>
-      <div class="price">TSh 180,000</div>
-      <p>Up to 10 Artists</p>
-      <p>Annual package proposal</p>
+      <h3>LABEL PRO</h3><div class="price">TSh 180,000</div>
+      <p class="muted">Up to 10 Artists / Year</p>
     </div>
-
     <div class="card">
-      <h3>ENTERPRISE</h3>
-      <div class="price">TSh 300,000</div>
-      <p>Up to 20 Artists</p>
-      <p>Annual package proposal</p>
+      <h3>ENTERPRISE</h3><div class="price">TSh 300,000</div>
+      <p class="muted">Up to 20 Artists / Year</p>
     </div>
   </div>
+  <p class="small">Packages are proposed and are not yet available for purchase.</p>
 </section>
 
 <section id="signup">
-  <div class="auth-section">
-    <h2>CREATE YOUR ZEGO ACCOUNT</h2>
-    <p class="description">Join ZEGO and start your music journey.</p>
-
-    <div class="auth-tabs">
-      <a href="#signup">SIGN UP</a>
-      <a href="#login">LOGIN</a>
-    </div>
-
-    <form class="auth-form">
+  <div class="panel">
+    <h2>Create Your <span class="green">Account</span></h2>
+    <p class="muted">Join ZEGO as an artist or label.</p>
+    <form id="signupForm">
       <label>Full Name</label>
-      <input type="text" placeholder="Enter full name">
-
+      <input id="fullName" required maxlength="80" autocomplete="name">
       <label>Artist / Label Name</label>
-      <input type="text" placeholder="Enter artist or label name">
-
+      <input id="artistName" required maxlength="80">
       <label>Email Address</label>
-      <input type="email" placeholder="Enter email address">
-
+      <input id="signupEmail" type="email" required autocomplete="email">
       <label>Account Type</label>
-      <select>
-        <option value="">Choose account type</option>
-        <option>Artist</option>
-        <option>Record Label</option>
+      <select id="accountType">
+        <option value="artist">Artist</option>
+        <option value="label">Record Label</option>
       </select>
-
       <label>Create Password</label>
-      <input type="password" placeholder="Create password">
-
-      <label>Confirm Password</label>
-      <input type="password" placeholder="Confirm password">
-
-      <button type="button" disabled>SIGN UP COMING SOON</button>
+      <input id="signupPassword" type="password" minlength="8" required autocomplete="new-password">
+      <button id="signupButton" type="submit">CREATE ACCOUNT</button>
     </form>
-
-    <p class="note">
-      Preview only. Account registration is not active yet.
-    </p>
+    <div id="signupMessage" aria-live="polite"></div>
+    <p class="small">Already registered? <a href="#login" class="green">Login here</a></p>
   </div>
 </section>
 
 <section id="login">
-  <div class="auth-section">
-    <h2>WELCOME BACK</h2>
-    <p class="description">Login to your ZEGO account.</p>
-
-    <form class="auth-form">
+  <div class="panel">
+    <h2>Artist <span class="green">Login</span></h2>
+    <form id="loginForm">
       <label>Email Address</label>
-      <input type="email" placeholder="Enter your email">
-
+      <input id="loginEmail" type="email" required autocomplete="email">
       <label>Password</label>
-      <input type="password" placeholder="Enter your password">
-
-      <button type="button" disabled>LOGIN COMING SOON</button>
+      <input id="loginPassword" type="password" required autocomplete="current-password">
+      <button id="loginButton" type="submit">LOGIN</button>
     </form>
-
-    <p class="note">
-      Forgot password? Password recovery will be added later.
-    </p>
+    <div id="loginMessage" aria-live="polite"></div>
   </div>
 </section>
 
-<section class="dashboard" id="dashboard">
-  <h2>ARTIST DASHBOARD</h2>
-  <p class="description">
-    Your music. Your earnings. Your account.
-  </p>
-
-  <div class="dashboard-grid">
-
-    <div class="card">
-      <h3>MY MUSIC</h3>
-      <div class="number">0</div>
-      <p>Uploaded songs</p>
+<section id="dashboard">
+  <div class="panel">
+    <h2>Artist <span class="green">Dashboard</span></h2>
+    <div id="signedOut">
+      <p class="muted">Login to view your artist dashboard.</p>
     </div>
-
-    <div class="card">
-      <h3>MY EARNINGS</h3>
-      <div class="number">TSh 0</div>
-      <p>Total earnings</p>
+    <div id="signedIn" class="hidden">
+      <p>Welcome, <strong id="dashboardName" class="green">Artist</strong></p>
+      <p class="muted" id="dashboardEmail"></p>
+      <div class="stats">
+        <div class="stat">My Music<strong>0</strong></div>
+        <div class="stat">Streams<strong>0</strong></div>
+        <div class="stat">Earnings<strong>TSh 0</strong></div>
+      </div>
+      <p class="muted">Music uploads, verified stream reports and withdrawals will be added in later development stages.</p>
+      <button id="logoutButton" type="button">LOG OUT</button>
     </div>
-
-    <div class="card">
-      <h3>STREAMS</h3>
-      <div class="number">0</div>
-      <p>Total streams</p>
-    </div>
-
-    <div class="card">
-      <h3>WITHDRAWAL</h3>
-      <div class="number">TSh 0</div>
-      <p>Available balance</p>
-    </div>
-
+    <div id="dashboardMessage" aria-live="polite"></div>
   </div>
-
-  <div class="dashboard-links">
-    <a href="#dashboard">MY MUSIC</a>
-    <a href="#dashboard">UPLOAD MUSIC</a>
-    <a href="#dashboard">MY EARNINGS</a>
-    <a href="#dashboard">WITHDRAWAL</a>
-    <a href="#dashboard">ACCOUNT SETTINGS</a>
-  </div>
-
-  <p class="note">
-    Dashboard preview. Real artist information and earnings
-    will appear after the secure platform is connected.
-  </p>
 </section>
+</main>
 
 <footer>
-  <p>© 2026 ZEGO Music. All Rights Reserved.</p>
+  <div class="logo">ZEGO MUSIC</div>
   <p>Your Music. Your World.</p>
+  <p class="small">© 2026 ZEGO Music. All rights reserved.</p>
 </footer>
 
+<script>
+// 1. WEKA TAARIFA ZAKO HAPA
+const SUPABASE_URL = "WEKA_PROJECT_URL_YAKO_HAPA";
+const SUPABASE_PUBLISHABLE_KEY = "WEKA_PUBLISHABLE_KEY_YAKO_HAPA";
+
+// 2. UNGANISHA SUPABASE
+const configured =
+  SUPABASE_URL.startsWith("https://") &&
+  !SUPABASE_URL.includes("WEKA_") &&
+  !SUPABASE_PUBLISHABLE_KEY.includes("WEKA_");
+
+let db = null;
+
+if (configured && window.supabase) {
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+} else {
+  document.getElementById("setupWarning").classList.remove("hidden");
+}
+
+const el = id => document.getElementById(id);
+
+function showMessage(id, message, success=false) {
+  const box = el(id);
+  box.className = "message";
+  box.style.background = success ? "#12351f" : "#3a1b1b";
+  box.style.color = success ? "#a5ffc0" : "#ffc0c0";
+  box.textContent = message;
+}
+
+function clearMessage(id) {
+  el(id).textContent = "";
+}
+
+function setBusy(buttonId, busy, text) {
+  const button = el(buttonId);
+  button.disabled = busy;
+  button.textContent = busy ? "PLEASE WAIT..." : text;
+}
+
+// 3. HAKIKISHA WASIFU WA MSANII UPO
+async function ensureArtistProfile(user) {
+  if (!user || !db) return;
+
+  const { data: profile, error: readError } = await db
+    .from("artist_profiles")
+    .select("id, artist_name, account_type")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (readError) throw readError;
+
+  if (!profile) {
+    const metadata = user.user_metadata || {};
+    const artistName = metadata.artist_name || "Artist";
+    const accountType = metadata.account_type || "artist";
+
+    const { error: insertError } = await db
+      .from("artist_profiles")
+      .insert({
+        id: user.id,
+        artist_name: artistName,
+        account_type: accountType
+      });
+
+    if (insertError) throw insertError;
+    return { artist_name: artistName, account_type: accountType };
+  }
+
+  return profile;
+}
+
+// 4. ONYESHA DASHBOARD
+async function updateDashboard(user) {
+  if (!user) {
+    el("signedOut").classList.remove("hidden");
+    el("signedIn").classList.add("hidden");
+    return;
+  }
+
+  el("signedOut").classList.add("hidden");
+  el("signedIn").classList.remove("hidden");
+  el("dashboardEmail").textContent = user.email || "";
+
+  try {
+    const profile = await ensureArtistProfile(user);
+    el("dashboardName").textContent =
+      profile?.artist_name || user.user_metadata?.artist_name || "Artist";
+  } catch (error) {
+    showMessage("dashboardMessage",
+      "Account imeingia, lakini wasifu haujapakiwa: " + error.message);
+  }
+}
+
+// 5. USAJILI
+el("signupForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("signupMessage");
+
+  if (!db) {
+    showMessage("signupMessage", "Kwanza weka Supabase URL na Publishable key.");
+    return;
+  }
+
+  const fullName = el("fullName").value.trim();
+  const artistName = el("artistName").value.trim();
+  const email = el("signupEmail").value.trim();
+  const password = el("signupPassword").value;
+  const accountType = el("accountType").value;
+
+  if (password.length < 8) {
+    showMessage("signupMessage", "Password iwe na angalau herufi 8.");
+    return;
+  }
+
+  setBusy("signupButton", true, "CREATE ACCOUNT");
+
+  try {
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          artist_name: artistName,
+          account_type: accountType
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session && data.user) {
+      await ensureArtistProfile(data.user);
+      await updateDashboard(data.user);
+      showMessage("signupMessage", "Akaunti imeundwa. Karibu ZEGO!", true);
+      el("signupForm").reset();
+    } else {
+      showMessage("signupMessage",
+        "Usajili umeanza. Angalia email yako na uthibitishe akaunti, kisha login.");
+    }
+  } catch (error) {
+    showMessage("signupMessage", error.message || "Usajili haujafanikiwa.");
+  } finally {
+    setBusy("signupButton", false, "CREATE ACCOUNT");
+  }
+});
+
+// 6. LOGIN
+el("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("loginMessage");
+
+  if (!db) {
+    showMessage("loginMessage", "Kwanza weka Supabase URL na Publishable key.");
+    return;
+  }
+
+  setBusy("loginButton", true, "LOGIN");
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email: el("loginEmail").value.trim(),
+      password: el("loginPassword").value
+    });
+
+    if (error) throw error;
+
+    await updateDashboard(data.user);
+    showMessage("loginMessage", "Umeingia kwenye ZEGO kwa mafanikio.", true);
+    el("loginForm").reset();
+    location.hash = "dashboard";
+  } catch (error) {
+    showMessage("loginMessage", error.message || "Login haijafanikiwa.");
+  } finally {
+    setBusy("loginButton", false, "LOGIN");
+  }
+});
+
+// 7. LOGOUT
+el("logoutButton").addEventListener("click", async () => {
+  if (!db) return;
+
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    showMessage("dashboardMessage", error.message);
+    return;
+  }
+
+  await updateDashboard(null);
+  showMessage("dashboardMessage", "Umetoka kwenye akaunti.", true);
+});
+
+// 8. KAGUA KAMA MTUMIAJI ALISHAINGIA
+async function startZEGO() {
+  if (!db) return;
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    showMessage("dashboardMessage", error.message);
+    return;
+  }
+
+  await updateDashboard(data.session?.user || null);
+}
+
+startZEGO();
+</script>
 </body>
 </html>
