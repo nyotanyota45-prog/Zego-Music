@@ -4,318 +4,457 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZEGO MUSIC | Your Music. Your World.</title>
+<title>ZEGO MUSIC - Your Music. Your World.</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--green:#35d36b;--bg:#080c09;--panel:#111a13;--line:#26372b;--muted:#a5b3a8}
+:root {
+  --green:#35d36b;
+  --dark:#080d09;
+  --panel:#111a13;
+  --border:#29392d;
+  --muted:#aab7ad;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
-header{height:75px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;background:#0c120e;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
-.logo{font-size:27px;font-weight:900;letter-spacing:3px;color:var(--green)}
-nav{display:flex;gap:20px;align-items:center}
+body{
+  margin:0;background:var(--dark);color:white;
+  font-family:Arial,sans-serif;
+}
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:18px 6%;background:#0d140f;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:5;
+}
+.logo{font-size:28px;font-weight:900;letter-spacing:3px;color:var(--green)}
+nav{display:flex;gap:17px;flex-wrap:wrap}
 nav a{color:white;text-decoration:none;font-size:12px}
 nav a:hover{color:var(--green)}
-button{border:0;background:var(--green);color:#061009;padding:12px 20px;border-radius:6px;font-weight:bold;cursor:pointer}
-button:hover{opacity:.85}
-button.secondary{background:#1b2b20;color:white;border:1px solid #38523e}
-button.danger{background:#a63d3d;color:white}
-.hero{padding:100px 20px;text-align:center;background:radial-gradient(ellipse at center,#183522 0%,#080c09 68%)}
-.hero h1{font-size:clamp(38px,7vw,68px);margin:0 0 18px}
+button{
+  padding:13px 20px;background:var(--green);color:#071009;
+  border:0;border-radius:6px;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#1c2c20;color:white;border:1px solid var(--border)}
+section{padding:65px 7%;scroll-margin-top:90px}
+.hero{
+  min-height:440px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(ellipse at center,#193b24,#080d09 70%);
+}
+.hero h1{font-size:clamp(40px,7vw,68px);margin:0}
 .green{color:var(--green)}
-.hero p{color:#c1cec4;font-size:17px}
-.hero button{margin:10px}
-section{padding:65px 7%;scroll-margin-top:75px}
-.section-title{text-align:center;margin-bottom:35px}
-.section-title h2{font-size:30px}
-.section-title p{color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
-.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:25px}
+.hero p{color:#c0cec3;font-size:17px;line-height:1.7}
+.hero button{margin:8px}
+.heading{text-align:center;margin-bottom:35px}
+.heading h2{font-size:30px}
+.heading p{color:var(--muted)}
+.cards{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:20px;
+}
+.card,.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:24px;
+}
 .card h3{color:var(--green)}
-.card p{color:var(--muted);line-height:1.6}
-.auth{max-width:460px;margin:auto;background:var(--panel);border:1px solid var(--line);padding:28px;border-radius:12px}
+.card p,.panel p{color:var(--muted);line-height:1.6}
+.price{font-size:26px;font-weight:bold;margin:18px 0}
+.auth{
+  max-width:460px;margin:auto;padding:28px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;
+}
 .auth h2{text-align:center}
-label{display:block;text-align:left;color:#c8d4cb;font-size:13px;margin-top:13px}
-input,select,textarea{width:100%;padding:14px;margin-top:7px;background:#080e09;border:1px solid #344538;color:white;border-radius:6px}
+label{display:block;margin-top:14px;font-size:13px;color:#c9d5cb}
+input,select{
+  width:100%;padding:14px;margin-top:7px;
+  background:#080e09;color:white;
+  border:1px solid #344538;border-radius:6px;
+}
 .auth button{width:100%;margin-top:20px}
-.message{font-size:14px;margin-top:15px;line-height:1.5;overflow-wrap:anywhere}
-a.link,.link{color:var(--green);cursor:pointer;text-decoration:underline}
-#dashboard{padding:35px 6%;min-height:70vh}
-.dash-layout{display:grid;grid-template-columns:220px 1fr;gap:22px}
-.sidebar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;height:max-content}
-.sidebar button{width:100%;margin:5px 0;text-align:left;background:transparent;color:white}
-.sidebar button.active,.sidebar button:hover{background:#1c3523;color:var(--green)}
-.dash-content{min-width:0}
-.dash-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:25px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin-bottom:25px}
-.stat{background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:10px}
-.stat p{color:var(--muted);margin:0}
-.stat h2{color:var(--green);margin:12px 0 0}
+.message{font-size:14px;line-height:1.6;margin-top:14px;overflow-wrap:anywhere}
+.link{color:var(--green);cursor:pointer;text-decoration:underline}
+#dashboard{padding:35px 6%;min-height:600px}
+.dash-layout{display:grid;grid-template-columns:220px 1fr;gap:20px}
+.sidebar{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:10px;padding:15px;height:max-content;
+}
+.sidebar button{
+  display:block;width:100%;text-align:left;
+  margin:5px 0;background:transparent;color:white;
+}
+.sidebar button.active,.sidebar button:hover{
+  background:#1b3522;color:var(--green);
+}
 .dash-page{display:none}
 .dash-page.active{display:block}
-.notice{border:1px solid #425b46;background:#14251a;padding:16px;border-radius:8px;color:#c8dfce;margin:15px 0}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:450px}
-td,th{text-align:left;padding:14px;border-bottom:1px solid var(--line)}
-th{color:var(--green)}
-.small{font-size:12px;color:var(--muted)}
-footer{text-align:center;border-top:1px solid var(--line);padding:30px;color:var(--muted)}
+.stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:15px;margin:20px 0;
+}
+.stat{background:var(--panel);border:1px solid var(--border);padding:20px;border-radius:9px}
+.stat p{color:var(--muted);margin:0}
+.stat h2{color:var(--green)}
+.notice{
+  background:#14271a;border:1px solid #34543b;
+  padding:16px;border-radius:8px;color:#d0e3d4;line-height:1.6;
+}
+footer{
+  text-align:center;padding:30px;
+  border-top:1px solid var(--border);color:var(--muted);
+}
 .hidden{display:none!important}
 @media(max-width:750px){
- header{height:auto;padding:15px 5%;align-items:flex-start;gap:12px;flex-direction:column}
- nav{flex-wrap:wrap;gap:13px}
- .dash-layout{grid-template-columns:1fr}
- .sidebar{display:grid;grid-template-columns:repeat(2,1fr)}
- section{padding:45px 5%}
+  header{align-items:flex-start;flex-direction:column;gap:15px}
+  .dash-layout{grid-template-columns:1fr}
+  .sidebar{display:grid;grid-template-columns:repeat(2,1fr)}
+  section{padding:45px 5%}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="logo">ZEGO</div>
-<nav>
-<a href="#home">HOME</a>
-<a href="#about">ABOUT</a>
-<a href="#services">SERVICES</a>
-<a href="#signup">SIGN UP</a>
-<a href="#login">LOGIN</a>
-</nav>
+  <div class="logo">ZEGO</div>
+  <nav>
+    <a href="#home">HOME</a>
+    <a href="#about">ABOUT</a>
+    <a href="#services">SERVICES</a>
+    <a href="#packages">PACKAGES</a>
+    <a href="#signup">SIGN UP</a>
+    <a href="#login">LOGIN</a>
+  </nav>
 </header>
 
 <main id="publicSite">
+
 <section class="hero" id="home">
-<h1>Your Music. <span class="green">Your World.</span></h1>
-<p>A home for artists, labels and music lovers.</p>
-<button onclick="goTo('signup')">JOIN ZEGO</button>
-<button class="secondary" onclick="goTo('services')">EXPLORE SERVICES</button>
+  <h1>Your Music. <span class="green">Your World.</span></h1>
+  <p>A platform for artists, labels and music lovers.<br>
+  Build your music journey with ZEGO.</p>
+  <div>
+    <button onclick="goTo('signup')">JOIN ZEGO</button>
+    <button class="secondary" onclick="goTo('services')">EXPLORE</button>
+  </div>
 </section>
 
 <section id="about">
-<div class="section-title">
-<h2>ABOUT <span class="green">ZEGO</span></h2>
-<p>Empowering artists. Connecting music with the world.</p>
-</div>
-<div class="panel">
-<p>ZEGO MUSIC is a platform concept designed to help artists and labels manage their music journey, connect with fans and access their music information in one place.</p>
-</div>
+  <div class="heading">
+    <h2>ABOUT <span class="green">ZEGO</span></h2>
+    <p>Your music. Your identity. Your world.</p>
+  </div>
+  <div class="panel">
+    <p>ZEGO MUSIC is a platform concept designed to give artists and labels a place to manage their music profiles, connect with fans and follow their music journey.</p>
+  </div>
 </section>
 
 <section id="services">
-<div class="section-title">
-<h2>OUR SERVICES</h2>
-<p>Everything starts with your music.</p>
-</div>
-<div class="cards">
-<div class="card"><h3>Music Distribution</h3><p>Prepare and manage your music distribution journey.</p></div>
-<div class="card"><h3>Artist Dashboard</h3><p>Manage your artist profile and account.</p></div>
-<div class="card"><h3>Direct to Fans</h3><p>A planned space for artists to connect with listeners.</p></div>
-<div class="card"><h3>Music Analytics</h3><p>A planned space for streams and performance reports.</p></div>
-<div class="card"><h3>Revenue Management</h3><p>View earnings information when connected to the payment system.</p></div>
-<div class="card"><h3>Label Management</h3><p>Tools planned for labels managing multiple artists.</p></div>
-</div>
+  <div class="heading">
+    <h2>OUR SERVICES</h2>
+    <p>One home for your music journey.</p>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>Music Distribution</h3><p>Music distribution services planned for artists and labels.</p></div>
+    <div class="card"><h3>Artist Dashboard</h3><p>Manage your artist account and profile.</p></div>
+    <div class="card"><h3>Direct to Fans</h3><p>Connect your music with your audience.</p></div>
+    <div class="card"><h3>Music Analytics</h3><p>Follow music performance when analytics are connected.</p></div>
+    <div class="card"><h3>Revenue Management</h3><p>View verified earnings when royalty services are connected.</p></div>
+    <div class="card"><h3>Label Management</h3><p>Tools for labels managing their artists.</p></div>
+  </div>
+</section>
+
+<section id="packages">
+  <div class="heading">
+    <h2>ZEGO <span class="green">PACKAGES</span></h2>
+    <p>Draft package options. Prices are not yet active.</p>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <h3>SOLO</h3>
+      <div class="price">TSh 25,000</div>
+      <p>One artist account</p>
+      <p>Artist profile</p>
+      <p>Dashboard access</p>
+      <button onclick="choosePackage('Solo')">SELECT PACKAGE</button>
+    </div>
+    <div class="card">
+      <h3>LABEL STARTER</h3>
+      <div class="price">TSh 100,000</div>
+      <p>Up to 5 artists</p>
+      <p>Label profile</p>
+      <p>Dashboard access</p>
+      <button onclick="choosePackage('Label Starter')">SELECT PACKAGE</button>
+    </div>
+    <div class="card">
+      <h3>LABEL PRO</h3>
+      <div class="price">TSh 180,000</div>
+      <p>Up to 10 artists</p>
+      <p>Label management</p>
+      <p>Dashboard access</p>
+      <button onclick="choosePackage('Label Pro')">SELECT PACKAGE</button>
+    </div>
+    <div class="card">
+      <h3>ENTERPRISE</h3>
+      <div class="price">TSh 300,000</div>
+      <p>Up to 20 artists</p>
+      <p>Advanced label tools</p>
+      <p>Dashboard access</p>
+      <button onclick="choosePackage('Enterprise')">SELECT PACKAGE</button>
+    </div>
+  </div>
+  <p class="heading small">Package prices and benefits are proposals, not active purchases.</p>
 </section>
 
 <section id="signup">
-<div class="section-title"><h2>JOIN <span class="green">ZEGO</span></h2><p>Create your artist or label account.</p></div>
-<div class="auth">
-<h2>Create Account</h2>
-<form id="signupForm">
-<label>Full Name</label>
-<input id="fullName" required autocomplete="name">
-<label>Artist / Label Name</label>
-<input id="artistName" required>
-<label>Email Address</label>
-<input id="signupEmail" type="email" required autocomplete="email">
-<label>Account Type</label>
-<select id="accountType">
-<option value="artist">Artist</option>
-<option value="label">Label</option>
-</select>
-<label>Password</label>
-<input id="signupPassword" type="password" minlength="6" required autocomplete="new-password">
-<button type="submit" id="signupButton">CREATE ACCOUNT</button>
-</form>
-<div id="signupMessage" class="message"></div>
-<p>Already have an account? <a class="link" onclick="goTo('login')">Login</a></p>
-</div>
+  <div class="heading">
+    <h2>CREATE YOUR ACCOUNT</h2>
+    <p>Join the ZEGO community.</p>
+  </div>
+  <div class="auth">
+    <form id="signupForm">
+      <label>Full Name</label>
+      <input id="fullName" required>
+      <label>Artist / Label Name</label>
+      <input id="artistName" required>
+      <label>Email Address</label>
+      <input id="signupEmail" type="email" required>
+      <label>Account Type</label>
+      <select id="accountType">
+        <option value="artist">Artist</option>
+        <option value="label">Label</option>
+      </select>
+      <label>Selected Package</label>
+      <select id="selectedPackage">
+        <option value="Solo">Solo</option>
+        <option value="Label Starter">Label Starter</option>
+        <option value="Label Pro">Label Pro</option>
+        <option value="Enterprise">Enterprise</option>
+      </select>
+      <label>Password</label>
+      <input id="signupPassword" type="password" minlength="6" required>
+      <button id="signupButton" type="submit">CREATE ACCOUNT</button>
+    </form>
+    <div id="signupMessage" class="message"></div>
+    <p>Already registered? <a class="link" onclick="goTo('login')">Login</a></p>
+  </div>
 </section>
 
 <section id="login">
-<div class="section-title"><h2>WELCOME BACK</h2><p>Login to your ZEGO account.</p></div>
-<div class="auth">
-<h2>Login</h2>
-<form id="loginForm">
-<label>Email Address</label>
-<input id="loginEmail" type="email" required autocomplete="email">
-<label>Password</label>
-<input id="loginPassword" type="password" required autocomplete="current-password">
-<button type="submit" id="loginButton">LOGIN</button>
-</form>
-<p><a class="link" onclick="resetPassword()">Forgot Password?</a></p>
-<div id="loginMessage" class="message"></div>
-</div>
+  <div class="heading">
+    <h2>WELCOME BACK</h2>
+    <p>Login to your ZEGO account.</p>
+  </div>
+  <div class="auth">
+    <form id="loginForm">
+      <label>Email Address</label>
+      <input id="loginEmail" type="email" required>
+      <label>Password</label>
+      <input id="loginPassword" type="password" required>
+      <button id="loginButton" type="submit">LOGIN</button>
+    </form>
+    <p><a class="link" onclick="resetPassword()">Forgot Password?</a></p>
+    <div id="loginMessage" class="message"></div>
+  </div>
 </section>
+
 </main>
 
 <section id="dashboard" class="hidden">
-<div class="dash-head">
-<div><h1>ZEGO <span class="green">DASHBOARD</span></h1><p class="small" id="welcome"></p></div>
-<button class="danger" onclick="logout()">LOGOUT</button>
-</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div>
+      <h1>ZEGO <span class="green">DASHBOARD</span></h1>
+      <p id="welcome" class="small"></p>
+    </div>
+    <button onclick="logout()" style="background:#a63d3d;color:white">LOGOUT</button>
+  </div>
 
-<div class="dash-layout">
-<aside class="sidebar">
-<button class="active" onclick="showPage('overview',this)">Dashboard</button>
-<button onclick="showPage('profile',this)">My Profile</button>
-<button onclick="showPage('upload',this)">Music Upload</button>
-<button onclick="showPage('library',this)">Music Library</button>
-<button onclick="showPage('streams',this)">Streams</button>
-<button onclick="showPage('earnings',this)">Earnings</button>
-<button onclick="showPage('withdraw',this)">Withdrawals</button>
-</aside>
+  <div class="dash-layout">
+    <aside class="sidebar">
+      <button class="active" onclick="showPage('overview',this)">Dashboard</button>
+      <button onclick="showPage('profile',this)">My Profile</button>
+      <button onclick="showPage('upload',this)">Music Upload</button>
+      <button onclick="showPage('library',this)">Music Library</button>
+      <button onclick="showPage('streams',this)">Streams</button>
+      <button onclick="showPage('earnings',this)">Earnings</button>
+      <button onclick="showPage('withdraw',this)">Withdrawals</button>
+    </aside>
 
-<div class="dash-content">
-<div id="overview" class="dash-page active">
-<h2>Overview</h2>
-<div class="stats">
-<div class="stat"><p>My Music</p><h2>0</h2></div>
-<div class="stat"><p>Streams</p><h2>0</h2></div>
-<div class="stat"><p>Earnings</p><h2>TSh 0</h2></div>
-<div class="stat"><p>Account</p><h2 class="green" style="font-size:18px">Active</h2></div>
-</div>
-<div class="notice">Welcome to ZEGO. Your artist account is connected. Music uploads, distribution, analytics and payments are not yet connected.</div>
-</div>
+    <div>
 
-<div id="profile" class="dash-page">
-<h2>My Profile</h2>
-<div class="panel">
-<p><span class="small">Full name</span><br><strong id="profileFullName">—</strong></p>
-<p><span class="small">Artist / Label name</span><br><strong id="profileArtistName">—</strong></p>
-<p><span class="small">Email</span><br><strong id="profileEmail">—</strong></p>
-<p><span class="small">Account type</span><br><strong id="profileType">—</strong></p>
-</div>
-</div>
+      <div id="overview" class="dash-page active">
+        <h2>Overview</h2>
+        <div class="stats">
+          <div class="stat"><p>My Music</p><h2>0</h2></div>
+          <div class="stat"><p>Streams</p><h2>0</h2></div>
+          <div class="stat"><p>Earnings</p><h2>TSh 0</h2></div>
+          <div class="stat"><p>Account</p><h2>Active</h2></div>
+        </div>
+        <div class="notice">Welcome to ZEGO. Your account is connected. Other music and financial services will become available after their systems are connected.</div>
+      </div>
 
-<div id="upload" class="dash-page">
-<h2>Music Upload</h2>
-<div class="panel">
-<div class="notice">Music upload is not connected yet. This form is a preview and will not upload or distribute audio.</div>
-<label>Song Title</label><input placeholder="Enter song title" disabled>
-<label>Audio File</label><input type="file" disabled>
-<label>Release Date</label><input type="date" disabled>
-<button disabled>UPLOAD MUSIC</button>
-</div>
-</div>
+      <div id="profile" class="dash-page">
+        <h2>My Profile</h2>
+        <div class="panel">
+          <p>Full Name: <strong id="pFullName">—</strong></p>
+          <p>Artist / Label: <strong id="pArtistName">—</strong></p>
+          <p>Email: <strong id="pEmail">—</strong></p>
+          <p>Account Type: <strong id="pType">—</strong></p>
+          <p>Package: <strong id="pPackage">—</strong></p>
+        </div>
+      </div>
 
-<div id="library" class="dash-page">
-<h2>Music Library</h2>
-<div class="panel"><p>Your uploaded music will appear here after the music storage system is connected.</p></div>
-</div>
+      <div id="upload" class="dash-page">
+        <h2>Music Upload</h2>
+        <div class="panel">
+          <div class="notice">Audio storage and distribution are not connected yet. This is a preview only.</div>
+          <label>Song Title</label><input disabled placeholder="Song title">
+          <label>Audio File</label><input disabled type="file">
+          <label>Release Date</label><input disabled type="date">
+          <button disabled>UPLOAD MUSIC</button>
+        </div>
+      </div>
 
-<div id="streams" class="dash-page">
-<h2>Streams & Analytics</h2>
-<div class="panel"><p>Stream statistics will appear here after the distribution and analytics services are connected.</p></div>
-</div>
+      <div id="library" class="dash-page">
+        <h2>Music Library</h2>
+        <div class="panel">Your uploaded music will appear here after storage is connected.</div>
+      </div>
 
-<div id="earnings" class="dash-page">
-<h2>Earnings</h2>
-<div class="panel"><p>Your verified earnings will appear here after the royalty and payment systems are connected.</p></div>
-</div>
+      <div id="streams" class="dash-page">
+        <h2>Streams & Analytics</h2>
+        <div class="panel">Verified streaming statistics will appear here after analytics are connected.</div>
+      </div>
 
-<div id="withdraw" class="dash-page">
-<h2>Withdrawal Requests</h2>
-<div class="panel">
-<div class="notice">Withdrawal requests are not active yet. No payment or money transfer can be made from this page.</div>
-<label>Amount</label><input type="number" placeholder="Amount in TSh" disabled>
-<label>Payment Method</label><select disabled><option>Select payment method</option></select>
-<button disabled>REQUEST WITHDRAWAL</button>
-</div>
-</div>
-</div>
-</div>
+      <div id="earnings" class="dash-page">
+        <h2>Earnings</h2>
+        <div class="panel">Verified royalty information will appear here after the revenue system is connected.</div>
+      </div>
+
+      <div id="withdraw" class="dash-page">
+        <h2>Withdrawals</h2>
+        <div class="panel">
+          <div class="notice">Withdrawals are not active yet. No money can be transferred through this page.</div>
+          <label>Amount</label><input disabled type="number">
+          <label>Payment Method</label>
+          <select disabled><option>Select method</option></select>
+          <button disabled>REQUEST WITHDRAWAL</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
 </section>
 
-<footer>ZEGO MUSIC · Your Music. Your World.</footer>
+<footer>ZEGO MUSIC | Your Music. Your World.</footer>
 
 <script>
+// ==================================
+// 1. SUPABASE CONNECTION
+// ==================================
+
 const SUPABASE_URL = "https://yxmfcwutteftpcgvyncf.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_oyB-X_eCQSqQ5u-oTkTP7Q_pDoE3M2V";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY "sb_publishable_oyB-X_eCQSqQ5u-oTkTP7Q_pDoE3M2V";
+  SUPABASE_PUBLISHABLE_KEY
 );
+
+// ==================================
+// 2. GENERAL FUNCTIONS
+// ==================================
 
 function goTo(id){
   document.getElementById(id).scrollIntoView({behavior:"smooth"});
 }
 
-function message(id,text,error=false){
+function choosePackage(name){
+  document.getElementById("selectedPackage").value=name;
+  goTo("signup");
+}
+
+function showMessage(id,text,error=false){
   const el=document.getElementById(id);
   el.textContent=text;
   el.style.color=error?"#ff7777":"#35d36b";
-}
-
-function setBusy(id,busy,text){
-  const b=document.getElementById(id);
-  b.disabled=busy;
-  b.textContent=busy?"PLEASE WAIT...":text;
-}
-
-async function loadProfile(user){
-  const {data:profile,error:readError}=await db
-    .from("artist_profiles")
-    .select("id,artist_name,account_type")
-    .eq("id",user.id)
-    .maybeSingle();
-
-  if(readError) throw readError;
-
-  let result=profile;
-
-  if(!result){
-    const metadata=user.user_metadata || {};
-    const {data,error}=await db
-      .from("artist_profiles")
-      .insert({
-        id:user.id,
-        artist_name:metadata.artist_name || "Artist",
-        account_type:metadata.account_type || "artist"
-      })
-      .select()
-      .single();
-
-    if(error) throw error;
-    result=data;
-  }
-
-  document.getElementById("profileFullName").textContent=
-    user.user_metadata?.full_name || "—";
-  document.getElementById("profileArtistName").textContent=
-    result.artist_name || "—";
-  document.getElementById("profileEmail").textContent=
-    user.email || "—";
-  document.getElementById("profileType").textContent=
-    result.account_type || "artist";
-  document.getElementById("welcome").textContent=
-    "Welcome, "+(result.artist_name || user.email);
-
-  document.getElementById("publicSite").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-  showPage("overview",document.querySelector(".sidebar button"));
 }
 
 function showPage(id,button){
   document.querySelectorAll(".dash-page").forEach(p=>p.classList.remove("active"));
   document.querySelectorAll(".sidebar button").forEach(b=>b.classList.remove("active"));
   document.getElementById(id).classList.add("active");
-  if(button) button.classList.add("active");
+  if(button)button.classList.add("active");
 }
 
-document.getElementById("signupForm").addEventListener("submit",async e=>{
+// ==================================
+// 3. LOAD ARTIST PROFILE
+// ==================================
+
+async function loadProfile(user){
+  const {data:profile,error}=await db
+    .from("artist_profiles")
+    .select("id,artist_name,account_type")
+    .eq("id",user.id)
+    .maybeSingle();
+
+  if(error)throw error;
+
+  let artistProfile=profile;
+
+  if(!artistProfile){
+    const metadata=user.user_metadata||{};
+
+    const {data:newProfile,error:insertError}=await db
+      .from("artist_profiles")
+      .insert({
+        id:user.id,
+        artist_name:metadata.artist_name||"Artist",
+        account_type:metadata.account_type||"artist"
+      })
+      .select()
+      .single();
+
+    if(insertError)throw insertError;
+    artistProfile=newProfile;
+  }
+
+  document.getElementById("pFullName").textContent=
+    user.user_metadata?.full_name||"—";
+
+  document.getElementById("pArtistName").textContent=
+    artistProfile.artist_name||"—";
+
+  document.getElementById("pEmail").textContent=user.email||"—";
+
+  document.getElementById("pType").textContent=
+    artistProfile.account_type||"artist";
+
+  document.getElementById("pPackage").textContent=
+    user.user_metadata?.selected_package||"Not selected";
+
+  document.getElementById("welcome").textContent=
+    "Welcome, "+(artistProfile.artist_name||user.email);
+
+  document.getElementById("publicSite").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  showPage("overview",document.querySelector(".sidebar button"));
+}
+
+// ==================================
+// 4. SIGN UP
+// ==================================
+
+document.getElementById("signupForm").addEventListener("submit",async function(e){
   e.preventDefault();
-  setBusy("signupButton",true,"CREATE ACCOUNT");
-  message("signupMessage","Creating your account...");
+
+  const button=document.getElementById("signupButton");
+  button.disabled=true;
+  button.textContent="PLEASE WAIT...";
+
+  showMessage("signupMessage","Creating your account...");
 
   try{
     const fullName=document.getElementById("fullName").value.trim();
@@ -323,109 +462,137 @@ document.getElementById("signupForm").addEventListener("submit",async e=>{
     const email=document.getElementById("signupEmail").value.trim();
     const password=document.getElementById("signupPassword").value;
     const accountType=document.getElementById("accountType").value;
+    const selectedPackage=document.getElementById("selectedPackage").value;
 
     const {data,error}=await db.auth.signUp({
-      email,
-      password,
+      email:email,
+      password:password,
       options:{
         emailRedirectTo:location.origin+location.pathname,
         data:{
           full_name:fullName,
           artist_name:artistName,
-          account_type:accountType
+          account_type:accountType,
+          selected_package:selectedPackage
         }
       }
     });
 
-    if(error) throw error;
+    if(error)throw error;
 
-    if(data.session && data.user){
+    if(data.session){
       await loadProfile(data.user);
-      message("signupMessage","Account created successfully.");
+      showMessage("signupMessage","Account created successfully.");
     }else{
-      message("signupMessage",
-        "Account created. Check your email and confirm your account, then return here and Login.");
+      showMessage("signupMessage",
+        "Account created. Please check your email, confirm your account, then Login.");
     }
-  }catch(err){
-    message("signupMessage",err.message,true);
+
+  }catch(error){
+    showMessage("signupMessage",error.message,true);
   }finally{
-    setBusy("signupButton",false,"CREATE ACCOUNT");
+    button.disabled=false;
+    button.textContent="CREATE ACCOUNT";
   }
 });
 
-document.getElementById("loginForm").addEventListener("submit",async e=>{
+// ==================================
+// 5. LOGIN
+// ==================================
+
+document.getElementById("loginForm").addEventListener("submit",async function(e){
   e.preventDefault();
-  setBusy("loginButton",true,"LOGIN");
-  message("loginMessage","Checking your account...");
+
+  const button=document.getElementById("loginButton");
+  button.disabled=true;
+  button.textContent="PLEASE WAIT...";
+
+  showMessage("loginMessage","Connecting to ZEGO...");
 
   try{
     const email=document.getElementById("loginEmail").value.trim();
     const password=document.getElementById("loginPassword").value;
 
     const {data,error}=await db.auth.signInWithPassword({
-      email,
-      password
+      email:email,
+      password:password
     });
 
-    if(error) throw error;
+    if(error)throw error;
 
     await loadProfile(data.user);
-  }catch(err){
-    message("loginMessage",err.message,true);
+
+  }catch(error){
+    showMessage("loginMessage",error.message,true);
   }finally{
-    setBusy("loginButton",false,"LOGIN");
+    button.disabled=false;
+    button.textContent="LOGIN";
   }
 });
+
+// ==================================
+// 6. FORGOT PASSWORD
+// ==================================
 
 async function resetPassword(){
   const email=document.getElementById("loginEmail").value.trim();
 
   if(!email){
-    message("loginMessage","Enter your email address first.",true);
+    showMessage("loginMessage","Enter your email address first.",true);
     return;
   }
 
-  message("loginMessage","Sending password reset email...");
+  showMessage("loginMessage","Sending password reset email...");
 
   const {error}=await db.auth.resetPasswordForEmail(email,{
     redirectTo:location.origin+location.pathname
   });
 
   if(error){
-    message("loginMessage",error.message,true);
+    showMessage("loginMessage",error.message,true);
   }else{
-    message("loginMessage","Password reset email sent. Check your inbox.");
+    showMessage("loginMessage","Reset email sent. Check your inbox.");
   }
 }
 
+// ==================================
+// 7. LOGOUT
+// ==================================
+
 async function logout(){
   const {error}=await db.auth.signOut();
+
   if(error){
-    message("loginMessage",error.message,true);
+    showMessage("loginMessage",error.message,true);
     return;
   }
+
   document.getElementById("dashboard").classList.add("hidden");
   document.getElementById("publicSite").classList.remove("hidden");
   goTo("home");
 }
 
-db.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_OUT"){
-    document.getElementById("dashboard").classList.add("hidden");
-    document.getElementById("publicSite").classList.remove("hidden");
-  }
-});
+// ==================================
+// 8. RESTORE EXISTING SESSION
+// ==================================
 
-(async()=>{
+(async function(){
   const {data,error}=await db.auth.getSession();
-  if(!error && data.session){
+
+  if(error){
+    console.error(error.message);
+    return;
+  }
+
+  if(data.session){
     try{
       await loadProfile(data.session.user);
-    }catch(err){
-      console.error("Profile loading error:",err.message);
+    }catch(error){
+      console.error("Profile error:",error.message);
     }
   }
 })();
 </script>
+
 </body>
 </html>
