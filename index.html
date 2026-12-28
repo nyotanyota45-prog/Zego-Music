@@ -100,7 +100,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <section class="section">
 <h2 data-t="packages">Packages</h2>
 <div class="cards">
-<div class="card"><h3>Solo</h3><h2>TSh 25,000</h2><p data-t="annual">Kwa mwaka.</p></div>
+<div class="card"><h3>Solo</h3><h2>TSh 30,000</h2><p data-t="annual">Kwa mwaka.</p></div>
 <div class="card"><h3>Label Starter</h3><h2>TSh 100,000</h2><p data-t="annual">Kwa mwaka.</p></div>
 <div class="card"><h3>Label Pro</h3><h2>TSh 180,000</h2><p data-t="annual">Kwa mwaka.</p></div>
 <div class="card"><h3>Enterprise</h3><h2>TSh 300,000</h2><p data-t="annual">Kwa mwaka.</p></div>
@@ -138,6 +138,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <p id="welcome"></p>
 <nav>
 <button class="active" onclick="openTab('overview',this)" data-t="overview">Muhtasari</button>
+<button onclick="openTab('packagesTab',this)">Vifurushi Vyangu</button>
 <button onclick="openTab('profile',this)" data-t="profile">Profile</button>
 <button onclick="openTab('upload',this)" data-t="upload">Pakia Muziki</button>
 <button onclick="openTab('library',this)" data-t="library">Maktaba</button>
@@ -153,6 +154,23 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <div class="card"><small data-t="uploadedMusic">Nyimbo zilizopakiwa</small><div class="stat" id="musicCount">0</div></div>
 <div class="card"><small>Streams</small><div class="stat">—</div><small data-t="notConnected">Bado hazijaunganishwa.</small></div>
 </div>
+</div>
+
+<div id="packagesTab" class="tab panel hidden">
+<h2>Vifurushi Vyangu</h2>
+<p id="zegoPackageStatus">Inakagua hali ya kifurushi...</p>
+<label>Chagua kifurushi</label>
+<select id="zegoPackageChoice">
+<option value="solo">Solo — TSh 30,000 / mwaka</option>
+<option value="label_starter">Label Starter — TSh 100,000 / mwaka</option>
+<option value="label_pro">Label Pro — TSh 180,000 / mwaka</option>
+<option value="enterprise">Enterprise — TSh 300,000 / mwaka</option>
+</select>
+<label>Namba ya kumbukumbu ya malipo (ikiwa unayo)</label>
+<input id="zegoPaymentReference" placeholder="Payment reference">
+<button id="zegoRequestButton" onclick="zegoRequestPackage()">Omba kifurushi</button>
+<p>Ombi litakaguliwa na ZEGO. Kupakia nyimbo kutafunguliwa baada ya malipo kuthibitishwa na kifurushi kuidhinishwa. Usitume malipo kwa namba ambayo haijatolewa rasmi na ZEGO.</p>
+<div id="zegoPackageMessage"></div>
 </div>
 
 <div id="profile" class="tab panel hidden">
@@ -408,7 +426,7 @@ document.getElementById("dashboard").classList.remove("hidden");
 document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+profile.artist_name;
 document.getElementById("profileArtist").value=profile.artist_name;
 document.getElementById("profileType").value=profile.account_type;
-openTab("overview",document.querySelector("nav button"));await loadLibrary();
+openTab("overview",document.querySelector("nav button"));await loadLibrary();await zegoLoadPackage();
 }
 function openTab(name,button){
 document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
@@ -460,6 +478,13 @@ try{const url=new URL(raw);if(url.protocol!=="https:"&&url.protocol!=="http:")re
 catch(e){return null}
 }
 async function uploadMusic(){
+if(!(await zegoHasActivePackage())){
+showMessage("uploadMessage","Unahitaji kifurushi kilichoidhinishwa kabla ya kupakia. Fungua sehemu ya Vifurushi Vyangu.",true);
+const packageNav=[...document.querySelectorAll("nav button")].find(b=>b.textContent.includes("Vifurushi Vyangu"));
+openTab("packagesTab",packageNav);
+await zegoLoadPackage();
+return;
+}
 const title=document.getElementById("songTitle").value.trim();
 const genre=document.getElementById("genre").value;
 const file=document.getElementById("audioFile").files[0];
@@ -708,6 +733,94 @@ try{await enterDashboard(data.session.user)}
 catch(e){showAuth("login");showMessage("message",e.message,true)}
 }
 }
+
+/* ZEGO PACKAGE SUBSCRIPTIONS: requests are manual-review only */
+const ZEGO_PACKAGES={
+ solo:{name:"Solo",amount:30000},
+ label_starter:{name:"Label Starter",amount:100000},
+ label_pro:{name:"Label Pro",amount:180000},
+ enterprise:{name:"Enterprise",amount:300000}
+};
+
+async function zegoHasActivePackage(){
+ if(!currentUser)return false;
+ const now=new Date().toISOString();
+ const {data,error}=await db.from("artist_subscriptions")
+  .select("id").eq("user_id",currentUser.id).eq("status","active")
+  .lte("starts_at",now).gt("ends_at",now).limit(1);
+ if(error){console.error(error);return false}
+ return !!(data&&data.length);
+}
+
+async function zegoLoadPackage(){
+ if(!currentUser)return;
+ const status=document.getElementById("zegoPackageStatus");
+ const button=document.getElementById("zegoRequestButton");
+ if(!status||!button)return;
+ status.textContent="Inakagua hali ya kifurushi...";
+ button.disabled=true;
+ try{
+  const now=new Date().toISOString();
+  const active=await db.from("artist_subscriptions")
+   .select("package_code,ends_at").eq("user_id",currentUser.id)
+   .eq("status","active").lte("starts_at",now).gt("ends_at",now)
+   .order("ends_at",{ascending:false}).limit(1).maybeSingle();
+  if(active.error)throw active.error;
+  if(active.data){
+   const pkg=ZEGO_PACKAGES[active.data.package_code];
+   status.textContent="KIFURUSHI KINAENDELEA: "+(pkg?pkg.name:active.data.package_code)+
+    ". Mwisho: "+new Date(active.data.ends_at).toLocaleDateString();
+   button.disabled=true;return;
+  }
+  const pending=await db.from("artist_subscriptions")
+   .select("package_code,amount_tsh").eq("user_id",currentUser.id)
+   .eq("status","pending").order("created_at",{ascending:false})
+   .limit(1).maybeSingle();
+  if(pending.error)throw pending.error;
+  if(pending.data){
+   const pkg=ZEGO_PACKAGES[pending.data.package_code];
+   status.textContent="OMBI LINASUBIRI UHAKIKI: "+(pkg?pkg.name:pending.data.package_code)+
+    " — TSh "+Number(pending.data.amount_tsh).toLocaleString();
+   button.disabled=true;return;
+  }
+  const rejected=await db.from("artist_subscriptions")
+   .select("id").eq("user_id",currentUser.id).eq("status","rejected")
+   .limit(1).maybeSingle();
+  if(rejected.error)throw rejected.error;
+  status.textContent=rejected.data
+   ?"Ombi la awali limekataliwa. Unaweza kutuma ombi jipya."
+   :"HAUNA KIFURUSHI KILICHOIDHINISHWA.";
+  button.disabled=false;
+ }catch(e){
+  status.textContent="Imeshindikana kusoma kifurushi: "+e.message;
+  button.disabled=false;
+ }
+}
+
+async function zegoRequestPackage(){
+ if(!currentUser)return;
+ const button=document.getElementById("zegoRequestButton");
+ const code=document.getElementById("zegoPackageChoice").value;
+ const pkg=ZEGO_PACKAGES[code];
+ if(!pkg)return;
+ button.disabled=true;
+ try{
+  const {error}=await db.from("artist_subscriptions").insert({
+   user_id:currentUser.id,package_code:code,amount_tsh:pkg.amount,
+   payment_reference:document.getElementById("zegoPaymentReference").value.trim()||null,
+   status:"pending"
+  });
+  if(error)throw error;
+  document.getElementById("zegoPaymentReference").value="";
+  document.getElementById("zegoPackageMessage").textContent=
+   "Ombi limetumwa. ZEGO itakagua malipo kabla ya kuidhinisha kifurushi.";
+  await zegoLoadPackage();
+ }catch(e){
+  document.getElementById("zegoPackageMessage").textContent="Hitilafu: "+e.message;
+  button.disabled=false;
+ }
+}
+
 const savedLanguage=localStorage.getItem("zego-language");
 setLanguage(savedLanguage==="en"?"en":"sw");
 loadPublicTracks();restoreSession();
