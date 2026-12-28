@@ -16,7 +16,7 @@ button,select{cursor:pointer}
 button{background:var(--green);color:#061009;border:0;border-radius:7px;padding:12px 18px;font-weight:bold;margin:4px}
 button.secondary{background:#27352b;color:white}
 button.danger{background:#a93636;color:white}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 select,input{width:100%;padding:13px;margin:8px 0 16px;background:#080e0a;color:white;border:1px solid #344339;border-radius:7px}
 header select{width:auto;margin:0;padding:9px}
 label{display:block;color:#c5d0c8;font-size:14px}
@@ -45,6 +45,9 @@ nav button.active{background:var(--green);color:#07110b}
 .public-info{flex:1;min-width:150px}
 .public-info h3{margin:4px 0;color:var(--green)}
 .platform-links{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.preview-label{display:block;color:var(--green);font-weight:bold;margin:12px 0 5px}
+.full-price{font-size:18px;color:white;font-weight:bold;margin:12px 0 5px}
+.payment-note{display:block;color:#a9b6ad;margin:8px 0}
 .player{position:sticky;bottom:0;z-index:10;background:#101a13;border-top:1px solid var(--green);padding:13px;text-align:center}
 .player-title{font-weight:bold;margin-bottom:8px}
 .player-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
@@ -165,10 +168,8 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <div id="upload" class="tab panel hidden">
 <h2 data-t="upload">Pakia Muziki</h2>
 <p data-t="uploadText">Pakia wimbo mzima pamoja na preview yake kwa mashabiki.</p>
-
 <label data-t="songTitle">Jina la wimbo</label>
 <input id="songTitle" placeholder="Song title">
-
 <label data-t="genre">Aina ya muziki</label>
 <select id="genre">
 <option value="Bongo Flava">Bongo Flava</option>
@@ -179,18 +180,14 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <option value="Amapiano">Amapiano</option>
 <option value="Other">Other</option>
 </select>
-
 <label data-t="fullAudio">Wimbo mzima (kwa maktaba yako)</label>
 <input id="audioFile" type="file" accept="audio/*">
-
 <label data-t="previewAudio">Preview ya mashabiki</label>
 <input id="previewFile" type="file" accept="audio/*">
 <small data-t="previewHelp">Chagua kipande kifupi cha wimbo kwa ajili ya kusikilizwa na mashabiki.</small>
-
 <hr>
 <label data-t="songPrice">Bei ya wimbo (TSh)</label>
 <input id="songPrice" type="number" min="0" step="100" placeholder="Mfano: 2000">
-
 <label>Boomplay URL</label>
 <input id="boomplayUrl" type="url" placeholder="https://...">
 <label>Spotify URL</label>
@@ -199,7 +196,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <input id="appleUrl" type="url" placeholder="https://...">
 <label>YouTube Music URL</label>
 <input id="youtubeUrl" type="url" placeholder="https://...">
-
 <hr>
 <label data-t="coverImage">Picha ya Cover ya Wimbo</label>
 <input id="coverFile" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
@@ -215,7 +211,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <button onclick="loadLibrary()" data-t="refresh">Refresh</button>
 <div id="musicList"></div>
 </div>
-
 <div id="streams" class="tab panel hidden">
 <h2>Streams</h2><p data-t="streamsNote">Taarifa za streams bado hazijaunganishwa.</p>
 </div>
@@ -591,47 +586,104 @@ row.append(details,fullPlay,previewPlay,remove);list.appendChild(row);
 }
 }
 
-/* PUBLIC MUSIC: V2 DOES NOT RETURN FULL AUDIO PATH */
+/* PUBLIC MUSIC: RPC RETURNS PUBLIC METADATA ONLY; NEVER REQUEST FULL AUDIO PATH */
 async function loadPublicTracks(){
-const list=document.getElementById("publicMusicList");if(!list)return;
-list.textContent=t("loadingMusic");
-try{
-const {data,error}=await db.rpc("get_public_tracks_v2");
-if(error)throw error;
-const tracks=data||[];
-if(!tracks.length){list.textContent=t("noPublicMusic");return}
-list.innerHTML="";
-for(const track of tracks){
-const card=document.createElement("div");card.className="public-track";
-const image=document.createElement("img");image.alt="Song cover";
-if(track.cover_path){
-const result=await db.storage.from(BUCKET_NAME).createSignedUrl(track.cover_path,3600);
-if(!result.error)image.src=result.data.signedUrl;
-}
-const info=document.createElement("div");info.className="public-info";
-const heading=document.createElement("h3");heading.textContent=track.song_title||"Untitled";
-const artist=document.createElement("p");artist.textContent=track.artist_name||"ZEGO Artist";
-const genre=document.createElement("small");genre.textContent=track.genre||"";
-const price=document.createElement("p");price.textContent=t("price")+": TSh "+Number(track.price_tsh||0).toLocaleString();
-const play=document.createElement("button");play.textContent="▶ "+t("play");
-play.onclick=()=>playTrack(track.preview_path,(track.song_title||"")+" — "+(track.artist_name||"")+" Preview");
-const share=document.createElement("button");share.className="secondary";share.textContent=t("share");
-share.onclick=()=>shareTrack(track);
-const payment=document.createElement("small");payment.textContent=t("paymentNote");
-const links=document.createElement("div");links.className="platform-links";
-[
-["Boomplay",track.boomplay_url],["Spotify",track.spotify_url],
-["Apple Music",track.apple_music_url],["YouTube Music",track.youtube_music_url]
-].forEach(([name,url])=>{
-if(url){
-const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";
-a.textContent=name;links.appendChild(a);
-}
-});
-info.append(heading,artist,genre,price,document.createElement("br"),play,share,payment,links);
-card.append(image,info);list.appendChild(card);
-}
-}catch(error){list.textContent=t("publicError")+" "+error.message}
+ const list=document.getElementById("publicMusicList");
+ if(!list)return;
+ list.textContent=t("loadingMusic");
+
+ try{
+  const {data,error}=await db.rpc("get_public_tracks_v2");
+  if(error)throw error;
+
+  const tracks=data||[];
+  if(!tracks.length){
+   list.textContent=t("noPublicMusic");
+   return;
+  }
+
+  list.innerHTML="";
+
+  for(const track of tracks){
+   const card=document.createElement("div");
+   card.className="public-track";
+
+   const image=document.createElement("img");
+   image.alt="Song cover";
+   if(track.cover_path){
+    const result=await db.storage.from(BUCKET_NAME).createSignedUrl(track.cover_path,3600);
+    if(!result.error)image.src=result.data.signedUrl;
+   }
+
+   const info=document.createElement("div");
+   info.className="public-info";
+
+   const heading=document.createElement("h3");
+   heading.textContent=track.song_title||"Untitled";
+
+   const artist=document.createElement("p");
+   artist.textContent=track.artist_name||"ZEGO Artist";
+
+   const genre=document.createElement("small");
+   genre.textContent=track.genre||"";
+
+   const freeLabel=document.createElement("strong");
+   freeLabel.className="preview-label";
+   freeLabel.textContent=lang==="sw"?"SIKILIZA BURE — PREVIEW":"LISTEN FREE — PREVIEW";
+
+   const play=document.createElement("button");
+   play.textContent="▶ PREVIEW";
+   play.disabled=!track.preview_path;
+   play.onclick=()=>playTrack(track.preview_path,(track.song_title||"")+" — Preview");
+
+   const missing=document.createElement("small");
+   missing.textContent=track.preview_path?"":t("previewMissing");
+
+   const price=document.createElement("p");
+   price.className="full-price";
+   price.textContent=(lang==="sw"?"WIMBO MZIMA: TSh ":"FULL SONG: TSh ")+Number(track.price_tsh||0).toLocaleString();
+
+   const buy=document.createElement("button");
+   buy.className="secondary";
+   buy.textContent=lang==="sw"?"NUNUA WIMBO MZIMA":"BUY FULL SONG";
+   buy.disabled=true;
+
+   const payment=document.createElement("small");
+   payment.className="payment-note";
+   payment.textContent=lang==="sw"
+    ?"Malipo na upakuaji wa wimbo mzima bado havijaunganishwa."
+    :"Full-song payment and download are not connected yet.";
+
+   const share=document.createElement("button");
+   share.className="secondary";
+   share.textContent=t("share");
+   share.onclick=()=>shareTrack(track);
+
+   const links=document.createElement("div");
+   links.className="platform-links";
+   [
+    ["Boomplay",track.boomplay_url],
+    ["Spotify",track.spotify_url],
+    ["Apple Music",track.apple_music_url],
+    ["YouTube Music",track.youtube_music_url]
+   ].forEach(([name,url])=>{
+    if(url){
+     const a=document.createElement("a");
+     a.href=url;
+     a.target="_blank";
+     a.rel="noopener noreferrer";
+     a.textContent=name;
+     links.appendChild(a);
+    }
+   });
+
+   info.append(heading,artist,genre,freeLabel,play,missing,price,buy,payment,share,links);
+   card.append(image,info);
+   list.appendChild(card);
+  }
+ }catch(error){
+  list.textContent=t("publicError")+" "+error.message;
+ }
 }
 
 async function deleteMusic(track){
