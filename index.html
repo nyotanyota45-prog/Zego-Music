@@ -177,10 +177,17 @@ footer{text-align:center;padding:30px;border-top:1px solid var(--line);color:#9b
 <label data-t="audioFile">Faili la sauti</label>
 <input id="audioFile" type="file" accept="audio/*">
 
-<label data-t="coverImage">Picha ya Cover ya Wimbo</label>
-<input id="coverFile" type="file" accept="image/*">
-<div id="coverPreview"></div>
 
+<label data-t="coverImage">Picha ya Cover ya Wimbo</label>
+<input id="coverFile" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+
+<small>
+Format: JPG, JPEG au PNG<br>
+Vipimo: 3000 × 3000 pixels<br>
+Ukubwa wa juu: 10 MB
+</small>
+
+<div id="coverPreview"></div>
 <button id="uploadButton" onclick="uploadMusic()" data-t="uploadButton">Pakia Wimbo</button>
 <div id="uploadMessage"></div>
 <small data-t="privateStorage">Nyimbo zako zinahifadhiwa kwa faragha.</small>
