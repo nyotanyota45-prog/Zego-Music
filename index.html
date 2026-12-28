@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -5,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZEGO MUSIC</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root{--green:#20d477;--bg:#080c09;--panel:#111914;--line:#29372d}
 *{box-sizing:border-box}
@@ -35,179 +35,180 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
 nav button{background:#1b2920;color:white}
 nav button.active{background:var(--green);color:#07110b}
 .stat{font-size:27px;color:var(--green);font-weight:bold}
-.track{padding:13px;margin:10px 0;background:#19251d;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.track{padding:13px;margin:10px 0;background:#19251d;border-radius:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.track-info{flex:1;min-width:130px}
+.cover{width:90px;height:90px;object-fit:cover;border-radius:8px;background:#27352b}
+.preview{width:150px;height:150px;object-fit:cover;border-radius:10px;margin:8px 0}
 .notice{padding:12px;margin:12px 0;border-radius:8px;background:#193321;color:#c1f1d0}
 .error{background:#391c1c;color:#ffc1c1}
 footer{text-align:center;padding:30px;border-top:1px solid var(--line);color:#9ba99f}
 </style>
 </head>
-
 <body>
 
 <header>
-  <div class="logo">ZEGO MUSIC</div>
-  <select id="language" onchange="setLanguage(this.value)">
-    <option value="sw">🇹🇿 Kiswahili</option>
-    <option value="en">🇬🇧 English</option>
-  </select>
+<div class="logo">ZEGO MUSIC</div>
+<select id="language" onchange="setLanguage(this.value)">
+<option value="sw">🇹🇿 Kiswahili</option>
+<option value="en">🇬🇧 English</option>
+</select>
 </header>
 
 <main id="home" class="container">
-  <section class="hero">
-    <h1>YOUR MUSIC.<br><span class="green">YOUR WORLD.</span></h1>
-    <p data-t="heroText">Jukwaa la wasanii na lebo za muziki.</p>
-    <button onclick="showAuth('signup')" data-t="join">Jiunge na ZEGO</button>
-    <button class="secondary" onclick="showAuth('login')" data-t="login">Ingia</button>
-  </section>
+<section class="hero">
+<h1>YOUR MUSIC.<br><span class="green">YOUR WORLD.</span></h1>
+<p data-t="heroText">Jukwaa la wasanii na lebo za muziki.</p>
+<button onclick="showAuth('signup')" data-t="join">Jiunge na ZEGO</button>
+<button class="secondary" onclick="showAuth('login')" data-t="login">Ingia</button>
+</section>
 
-  <section class="section">
-    <h2 data-t="about">Kuhusu ZEGO</h2>
-    <p data-t="aboutText">ZEGO MUSIC inalenga kuwapa wasanii nafasi ya kusimamia muziki wao na kufikia mashabiki wao.</p>
-  </section>
+<section class="section">
+<h2 data-t="about">Kuhusu ZEGO</h2>
+<p data-t="aboutText">ZEGO MUSIC inalenga kuwapa wasanii nafasi ya kusimamia muziki wao na kufikia mashabiki wao.</p>
+</section>
 
-  <section class="section">
-    <h2 data-t="services">Huduma Zetu</h2>
-    <div class="cards">
-      <div class="card"><h3>Music Distribution</h3><p data-t="distributionText">Huduma za usambazaji wa muziki zinazoandaliwa.</p></div>
-      <div class="card"><h3>Artist Dashboard</h3><p data-t="dashboardText">Simamia akaunti yako ya msanii.</p></div>
-      <div class="card"><h3>Direct To Fan</h3><p data-t="fanText">Huduma za mauzo ya muziki kwa mashabiki zinazoandaliwa.</p></div>
-    </div>
-  </section>
+<section class="section">
+<h2 data-t="services">Huduma Zetu</h2>
+<div class="cards">
+<div class="card"><h3>Music Distribution</h3><p data-t="distributionText">Huduma za usambazaji wa muziki zinazoandaliwa.</p></div>
+<div class="card"><h3>Artist Dashboard</h3><p data-t="dashboardText">Simamia akaunti yako ya msanii.</p></div>
+<div class="card"><h3>Direct To Fan</h3><p data-t="fanText">Huduma za mauzo ya muziki kwa mashabiki zinazoandaliwa.</p></div>
+</div>
+</section>
 
-  <section class="section">
-    <h2 data-t="packages">Packages</h2>
-    <div class="cards">
-      <div class="card"><h3>Solo</h3><h2>TSh 25,000</h2><p data-t="annual">Bei ya pendekezo kwa mwaka.</p></div>
-      <div class="card"><h3>Label Starter</h3><h2>TSh 100,000</h2><p data-t="annual">Bei ya pendekezo kwa mwaka.</p></div>
-      <div class="card"><h3>Label Pro</h3><h2>TSh 180,000</h2><p data-t="annual">Bei ya pendekezo kwa mwaka.</p></div>
-      <div class="card"><h3>Enterprise</h3><h2>TSh 300,000</h2><p data-t="annual">Bei ya pendekezo kwa mwaka.</p></div>
-    </div>
-    <small data-t="priceNote">Bei hizi ni mapendekezo tu. Malipo bado hayajaunganishwa.</small>
-  </section>
+<section class="section">
+<h2 data-t="packages">Packages</h2>
+<div class="cards">
+<div class="card"><h3>Solo</h3><h2>TSh 25,000</h2><p data-t="annual">Bei ya pendekezo kwa mwaka.</p></div>
+<div class="card"><h3>Label Starter</h3><h2>TSh 100,000</h2><p data-t="annual">Bei ya pendekezo kwa mwaka.</p></div>
+<div class="card"><h3>Label Pro</h3><h2>TSh 180,000</h2><p data-t="annual">Bei ya pendekezo kwa mwaka.</p></div>
+<div class="card"><h3>Enterprise</h3><h2>TSh 300,000</h2><p data-t="annual">Bei ya pendekezo kwa mwaka.</p></div>
+</div>
+<small data-t="priceNote">Bei hizi ni mapendekezo tu. Malipo bado hayajaunganishwa.</small>
+</section>
 </main>
 
 <section id="authArea" class="container hidden">
-  <div class="panel auth">
-    <h2 id="authTitle">Ingia</h2>
-    <div id="message"></div>
+<div class="panel auth">
+<h2 id="authTitle">Ingia</h2>
+<div id="message"></div>
 
-    <div id="signupFields" class="hidden">
-      <label data-t="fullName">Jina kamili</label>
-      <input id="fullName" placeholder="Jina lako kamili">
+<div id="signupFields" class="hidden">
+<label data-t="fullName">Jina kamili</label>
+<input id="fullName" placeholder="Jina lako kamili">
+<label data-t="artistName">Jina la msanii au label</label>
+<input id="artistName" placeholder="Artist / Label Name">
+<label data-t="accountType">Aina ya akaunti</label>
+<select id="accountType">
+<option value="artist">Artist</option>
+<option value="label">Label</option>
+</select>
+<label data-t="package">Package</label>
+<select id="packageName">
+<option>Solo</option>
+<option>Label Starter</option>
+<option>Label Pro</option>
+<option>Enterprise</option>
+</select>
+</div>
 
-      <label data-t="artistName">Jina la msanii au label</label>
-      <input id="artistName" placeholder="Artist / Label Name">
-
-      <label data-t="accountType">Aina ya akaunti</label>
-      <select id="accountType">
-        <option value="artist">Artist</option>
-        <option value="label">Label</option>
-      </select>
-
-      <label data-t="package">Package</label>
-      <select id="packageName">
-        <option>Solo</option>
-        <option>Label Starter</option>
-        <option>Label Pro</option>
-        <option>Enterprise</option>
-      </select>
-    </div>
-
-    <label>Email</label>
-    <input id="email" type="email" placeholder="Email address">
-
-    <label data-t="password">Password</label>
-    <input id="password" type="password" placeholder="Password">
-
-    <button id="authButton" onclick="submitAuth()">Ingia</button>
-    <p><a href="#" onclick="forgotPassword();return false" data-t="forgot">Umesahau password?</a></p>
-    <p id="switchText"></p>
-    <button class="secondary" onclick="goHome()" data-t="backHome">Rudi mwanzo</button>
-  </div>
+<label>Email</label>
+<input id="email" type="email" placeholder="Email address">
+<label data-t="password">Password</label>
+<input id="password" type="password" placeholder="Password">
+<button id="authButton" onclick="submitAuth()">Ingia</button>
+<p><a href="#" onclick="forgotPassword();return false" data-t="forgot">Umesahau password?</a></p>
+<p id="switchText"></p>
+<button class="secondary" onclick="goHome()" data-t="backHome">Rudi mwanzo</button>
+</div>
 </section>
 
 <section id="dashboard" class="container hidden">
-  <h1>ZEGO <span class="green">DASHBOARD</span></h1>
-  <p id="welcome"></p>
+<h1>ZEGO <span class="green">DASHBOARD</span></h1>
+<p id="welcome"></p>
 
-  <nav>
-    <button class="active" onclick="openTab('overview',this)" data-t="overview">Muhtasari</button>
-    <button onclick="openTab('profile',this)" data-t="profile">Profile</button>
-    <button onclick="openTab('upload',this)" data-t="upload">Pakia Muziki</button>
-    <button onclick="openTab('library',this)" data-t="library">Maktaba</button>
-    <button onclick="openTab('streams',this)" data-t="streams">Streams</button>
-    <button onclick="openTab('earnings',this)" data-t="earnings">Mapato</button>
-    <button onclick="openTab('withdrawals',this)" data-t="withdrawals">Malipo</button>
-  </nav>
+<nav>
+<button class="active" onclick="openTab('overview',this)" data-t="overview">Muhtasari</button>
+<button onclick="openTab('profile',this)" data-t="profile">Profile</button>
+<button onclick="openTab('upload',this)" data-t="upload">Pakia Muziki</button>
+<button onclick="openTab('library',this)" data-t="library">Maktaba</button>
+<button onclick="openTab('streams',this)" data-t="streams">Streams</button>
+<button onclick="openTab('earnings',this)" data-t="earnings">Mapato</button>
+<button onclick="openTab('withdrawals',this)" data-t="withdrawals">Malipo</button>
+</nav>
 
-  <div id="overview" class="tab panel">
-    <h2 data-t="overview">Muhtasari</h2>
-    <div class="cards">
-      <div class="card"><small data-t="accountStatus">Hali ya akaunti</small><div class="stat" data-t="active">Active</div></div>
-      <div class="card"><small data-t="uploadedMusic">Nyimbo zilizopakiwa</small><div class="stat" id="musicCount">0</div></div>
-      <div class="card"><small>Streams</small><div class="stat">—</div><small data-t="notConnected">Bado hazijaunganishwa.</small></div>
-    </div>
-  </div>
+<div id="overview" class="tab panel">
+<h2 data-t="overview">Muhtasari</h2>
+<div class="cards">
+<div class="card"><small data-t="accountStatus">Hali ya akaunti</small><div class="stat" data-t="active">Active</div></div>
+<div class="card"><small data-t="uploadedMusic">Nyimbo zilizopakiwa</small><div class="stat" id="musicCount">0</div></div>
+<div class="card"><small>Streams</small><div class="stat">—</div><small data-t="notConnected">Bado hazijaunganishwa.</small></div>
+</div>
+</div>
 
-  <div id="profile" class="tab panel hidden">
-    <h2 data-t="artistProfile">Profile ya Msanii</h2>
-    <label data-t="artistName">Jina la msanii</label>
-    <input id="profileArtist">
-    <label data-t="accountType">Aina ya akaunti</label>
-    <input id="profileType" disabled>
-    <button onclick="saveProfile()" data-t="save">Hifadhi</button>
-    <div id="profileMessage"></div>
-  </div>
+<div id="profile" class="tab panel hidden">
+<h2 data-t="artistProfile">Profile ya Msanii</h2>
+<label data-t="artistName">Jina la msanii</label>
+<input id="profileArtist">
+<label data-t="accountType">Aina ya akaunti</label>
+<input id="profileType" disabled>
+<button onclick="saveProfile()" data-t="save">Hifadhi</button>
+<div id="profileMessage"></div>
+</div>
 
-  <div id="upload" class="tab panel hidden">
-    <h2 data-t="upload">Pakia Muziki</h2>
-    <p data-t="uploadText">Chagua faili la sauti na uweke jina la wimbo.</p>
+<div id="upload" class="tab panel hidden">
+<h2 data-t="upload">Pakia Muziki</h2>
+<p data-t="uploadText">Chagua faili la sauti na uweke jina la wimbo.</p>
 
-    <label data-t="songTitle">Jina la wimbo</label>
-    <input id="songTitle" placeholder="Song title">
+<label data-t="songTitle">Jina la wimbo</label>
+<input id="songTitle" placeholder="Song title">
 
-    <label data-t="genre">Aina ya muziki</label>
-    <select id="genre">
-      <option value="Bongo Flava">Bongo Flava</option>
-      <option value="Afrobeats">Afrobeats</option>
-      <option value="Gospel">Gospel</option>
-      <option value="Hip Hop">Hip Hop</option>
-      <option value="R&B">R&B</option>
-      <option value="Amapiano">Amapiano</option>
-      <option value="Other">Other</option>
-    </select>
+<label data-t="genre">Aina ya muziki</label>
+<select id="genre">
+<option value="Bongo Flava">Bongo Flava</option>
+<option value="Afrobeats">Afrobeats</option>
+<option value="Gospel">Gospel</option>
+<option value="Hip Hop">Hip Hop</option>
+<option value="R&B">R&B</option>
+<option value="Amapiano">Amapiano</option>
+<option value="Other">Other</option>
+</select>
 
-    <label data-t="audioFile">Faili la sauti</label>
-    <input id="audioFile" type="file" accept="audio/*">
+<label data-t="audioFile">Faili la sauti</label>
+<input id="audioFile" type="file" accept="audio/*">
 
-    <button id="uploadButton" onclick="uploadMusic()" data-t="uploadButton">Pakia Wimbo</button>
-    <div id="uploadMessage"></div>
-    <small data-t="privateStorage">Nyimbo zako zinahifadhiwa kwa faragha.</small>
-  </div>
+<label data-t="coverImage">Picha ya Cover ya Wimbo</label>
+<input id="coverFile" type="file" accept="image/*">
+<div id="coverPreview"></div>
 
-  <div id="library" class="tab panel hidden">
-    <h2 data-t="library">Maktaba ya Muziki</h2>
-    <button onclick="loadLibrary()" data-t="refresh">Refresh</button>
-    <div id="musicList"></div>
-  </div>
+<button id="uploadButton" onclick="uploadMusic()" data-t="uploadButton">Pakia Wimbo</button>
+<div id="uploadMessage"></div>
+<small data-t="privateStorage">Nyimbo zako zinahifadhiwa kwa faragha.</small>
+</div>
 
-  <div id="streams" class="tab panel hidden">
-    <h2>Streams</h2>
-    <p data-t="streamsNote">Taarifa za streams bado hazijaunganishwa na majukwaa ya muziki.</p>
-  </div>
+<div id="library" class="tab panel hidden">
+<h2 data-t="library">Maktaba ya Muziki</h2>
+<button onclick="loadLibrary()" data-t="refresh">Refresh</button>
+<div id="musicList"></div>
+</div>
 
-  <div id="earnings" class="tab panel hidden">
-    <h2 data-t="earnings">Mapato</h2>
-    <p data-t="earningsNote">Mfumo wa mapato na royalties bado haujaunganishwa.</p>
-  </div>
+<div id="streams" class="tab panel hidden">
+<h2>Streams</h2>
+<p data-t="streamsNote">Taarifa za streams bado hazijaunganishwa na majukwaa ya muziki.</p>
+</div>
 
-  <div id="withdrawals" class="tab panel hidden">
-    <h2 data-t="withdrawals">Malipo</h2>
-    <p data-t="withdrawalsNote">Huduma ya kutoa fedha bado haijaunganishwa.</p>
-    <p data-t="minimumWithdrawal">Kiwango cha chini cha ombi la kutoa fedha: TSh 100,000.</p>
-  </div>
+<div id="earnings" class="tab panel hidden">
+<h2 data-t="earnings">Mapato</h2>
+<p data-t="earningsNote">Mfumo wa mapato na royalties bado haujaunganishwa.</p>
+</div>
 
-  <button class="danger" onclick="logout()" data-t="logout">Toka</button>
+<div id="withdrawals" class="tab panel hidden">
+<h2 data-t="withdrawals">Malipo</h2>
+<p data-t="withdrawalsNote">Huduma ya kutoa fedha bado haijaunganishwa.</p>
+<p data-t="minimumWithdrawal">Kiwango cha chini cha ombi la kutoa fedha: TSh 100,000.</p>
+</div>
+
+<button class="danger" onclick="logout()" data-t="logout">Toka</button>
 </section>
 
 <footer>ZEGO MUSIC · Your Music. Your World.</footer>
@@ -216,7 +217,6 @@ footer{text-align:center;padding:30px;border-top:1px solid var(--line);color:#9b
 const SUPABASE_URL="https://yxmfcwutteftpcgvyncf.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_oyB-X_eCQSqQ5u-oTkTP7Q_pDoE3M2V";
 const BUCKET_NAME="music-files";
-
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 
 let currentUser=null;
@@ -235,15 +235,15 @@ fullName:"Jina kamili",artistName:"Jina la msanii au label",accountType:"Aina ya
 forgot:"Umesahau password?",backHome:"Rudi mwanzo",overview:"Muhtasari",profile:"Profile",upload:"Pakia Muziki",library:"Maktaba",streams:"Streams",earnings:"Mapato",withdrawals:"Malipo",
 accountStatus:"Hali ya akaunti",active:"Active",uploadedMusic:"Nyimbo zilizopakiwa",notConnected:"Bado hazijaunganishwa.",
 artistProfile:"Profile ya Msanii",save:"Hifadhi",uploadText:"Chagua faili la sauti na uweke jina la wimbo.",
-songTitle:"Jina la wimbo",genre:"Aina ya muziki",audioFile:"Faili la sauti",uploadButton:"Pakia Wimbo",privateStorage:"Nyimbo zako zinahifadhiwa kwa faragha.",
+songTitle:"Jina la wimbo",genre:"Aina ya muziki",audioFile:"Faili la sauti",coverImage:"Picha ya Cover ya Wimbo",uploadButton:"Pakia Wimbo",privateStorage:"Nyimbo zako zinahifadhiwa kwa faragha.",
 refresh:"Refresh",streamsNote:"Taarifa za streams bado hazijaunganishwa na majukwaa ya muziki.",
 earningsNote:"Mfumo wa mapato na royalties bado haujaunganishwa.",withdrawalsNote:"Huduma ya kutoa fedha bado haijaunganishwa.",
 minimumWithdrawal:"Kiwango cha chini cha ombi la kutoa fedha: TSh 100,000.",
 logout:"Toka",switchLogin:"Una akaunti? Ingia hapa",switchSignup:"Huna akaunti? Jisajili hapa",
 create:"Tengeneza Akaunti",wait:"Subiri...",loginError:"Imeshindikana kuingia.",signupSuccess:"Akaunti imetengenezwa. Angalia email yako kuthibitisha akaunti, kisha ingia.",
-fillFields:"Tafadhali jaza sehemu zote.",profileSaved:"Profile imehifadhiwa.",uploadSuccess:"Wimbo umepakiwa na kuhifadhiwa kwenye maktaba.",
+fillFields:"Tafadhali jaza sehemu zote.",profileSaved:"Profile imehifadhiwa.",uploadSuccess:"Wimbo na cover vimepakiwa na kuhifadhiwa.",
 noSongs:"Bado hujapakia nyimbo.",play:"Cheza",delete:"Futa",confirmDelete:"Una uhakika unataka kufuta wimbo huu?",
-resetSent:"Angalia email yako kwa link ya kubadilisha password.",audioOnly:"Tafadhali chagua faili la sauti."
+resetSent:"Angalia email yako kwa link ya kubadilisha password.",audioOnly:"Tafadhali chagua faili la sauti.",imageOnly:"Tafadhali chagua picha sahihi."
 },
 en:{
 heroText:"A platform for artists and music labels.",join:"Join ZEGO",login:"Login",
@@ -255,388 +255,432 @@ fullName:"Full Name",artistName:"Artist / Label Name",accountType:"Account Type"
 forgot:"Forgot password?",backHome:"Back to Home",overview:"Overview",profile:"Profile",upload:"Music Upload",library:"Library",streams:"Streams",earnings:"Earnings",withdrawals:"Withdrawals",
 accountStatus:"Account Status",active:"Active",uploadedMusic:"Uploaded Music",notConnected:"Not connected yet.",
 artistProfile:"Artist Profile",save:"Save",uploadText:"Choose an audio file and enter the song title.",
-songTitle:"Song Title",genre:"Music Genre",audioFile:"Audio File",uploadButton:"Upload Song",privateStorage:"Your music is stored privately.",
+songTitle:"Song Title",genre:"Music Genre",audioFile:"Audio File",coverImage:"Song Cover Image",uploadButton:"Upload Song",privateStorage:"Your music is stored privately.",
 refresh:"Refresh",streamsNote:"Streaming data is not yet connected to music platforms.",
 earningsNote:"The earnings and royalties system is not connected yet.",withdrawalsNote:"Withdrawals are not connected yet.",
 minimumWithdrawal:"Minimum withdrawal request: TSh 100,000.",
 logout:"Logout",switchLogin:"Already have an account? Login here",switchSignup:"Don't have an account? Sign up here",
 create:"Create Account",wait:"Please wait...",loginError:"Login failed.",signupSuccess:"Account created. Check your email to confirm, then log in.",
-fillFields:"Please complete all required fields.",profileSaved:"Profile saved.",uploadSuccess:"Song uploaded and saved to your library.",
+fillFields:"Please complete all required fields.",profileSaved:"Profile saved.",uploadSuccess:"Song and cover uploaded successfully.",
 noSongs:"You have not uploaded any songs yet.",play:"Play",delete:"Delete",confirmDelete:"Are you sure you want to delete this song?",
-resetSent:"Check your email for the password reset link.",audioOnly:"Please select an audio file."
+resetSent:"Check your email for the password reset link.",audioOnly:"Please select an audio file.",imageOnly:"Please select a valid image."
 }
 };
 
 function t(key){return words[lang][key]||key}
 
 function setLanguage(value){
-  lang=value;
-  document.documentElement.lang=value;
-  document.querySelectorAll("[data-t]").forEach(el=>{
-    const key=el.getAttribute("data-t");
-    if(words[lang][key])el.textContent=words[lang][key];
-  });
-  document.getElementById("language").value=value;
-  document.getElementById("authTitle").textContent=authMode==="signup"?t("create"):t("login");
-  document.getElementById("authButton").textContent=authMode==="signup"?t("create"):t("login");
-  updateSwitchText();
-  localStorage.setItem("zego-language",value);
+lang=value;
+document.documentElement.lang=value;
+document.querySelectorAll("[data-t]").forEach(el=>{
+const key=el.getAttribute("data-t");
+if(words[lang][key])el.textContent=words[lang][key];
+});
+document.getElementById("language").value=value;
+document.getElementById("authTitle").textContent=authMode==="signup"?t("create"):t("login");
+document.getElementById("authButton").textContent=authMode==="signup"?t("create"):t("login");
+updateSwitchText();
+localStorage.setItem("zego-language",value);
 }
 
 function updateSwitchText(){
-  const el=document.getElementById("switchText");
-  el.innerHTML="";
-  el.append(document.createTextNode(authMode==="signup"?t("switchLogin"):t("switchSignup")+" "));
-  const link=document.createElement("a");
-  link.href="#";
-  link.textContent=authMode==="signup"?t("login"):t("create");
-  link.onclick=e=>{
-    e.preventDefault();
-    showAuth(authMode==="signup"?"login":"signup");
-  };
-  el.appendChild(link);
+const el=document.getElementById("switchText");
+el.innerHTML="";
+el.append(document.createTextNode(authMode==="signup"?t("switchLogin"):t("switchSignup")+" "));
+const link=document.createElement("a");
+link.href="#";
+link.textContent=authMode==="signup"?t("login"):t("create");
+link.onclick=e=>{
+e.preventDefault();
+showAuth(authMode==="signup"?"login":"signup");
+};
+el.appendChild(link);
 }
 
 function showMessage(id,message,error=false){
-  const el=document.getElementById(id);
-  el.textContent=message;
-  el.className=error?"notice error":"notice";
+const el=document.getElementById(id);
+el.textContent=message;
+el.className=error?"notice error":"notice";
 }
 
 function goHome(){
-  document.getElementById("home").classList.remove("hidden");
-  document.getElementById("authArea").classList.add("hidden");
-  document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("home").classList.remove("hidden");
+document.getElementById("authArea").classList.add("hidden");
+document.getElementById("dashboard").classList.add("hidden");
 }
 
 function showAuth(mode){
-  authMode=mode;
-  document.getElementById("home").classList.add("hidden");
-  document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("authArea").classList.remove("hidden");
-  document.getElementById("message").textContent="";
-  document.getElementById("signupFields").classList.toggle("hidden",mode!=="signup");
-  document.getElementById("authTitle").textContent=mode==="signup"?t("create"):t("login");
-  document.getElementById("authButton").textContent=mode==="signup"?t("create"):t("login");
-  updateSwitchText();
+authMode=mode;
+document.getElementById("home").classList.add("hidden");
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("authArea").classList.remove("hidden");
+document.getElementById("message").textContent="";
+document.getElementById("signupFields").classList.toggle("hidden",mode!=="signup");
+document.getElementById("authTitle").textContent=mode==="signup"?t("create"):t("login");
+document.getElementById("authButton").textContent=mode==="signup"?t("create"):t("login");
+updateSwitchText();
 }
 
 async function submitAuth(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  const button=document.getElementById("authButton");
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const button=document.getElementById("authButton");
 
-  if(!email||!password){
-    showMessage("message",t("fillFields"),true);
-    return;
-  }
+if(!email||!password){
+showMessage("message",t("fillFields"),true);
+return;
+}
 
-  button.disabled=true;
-  button.textContent=t("wait");
+button.disabled=true;
+button.textContent=t("wait");
 
-  try{
-    let result;
+try{
+let result;
 
-    if(authMode==="signup"){
-      const fullName=document.getElementById("fullName").value.trim();
-      const artist=document.getElementById("artistName").value.trim();
+if(authMode==="signup"){
+const fullName=document.getElementById("fullName").value.trim();
+const artist=document.getElementById("artistName").value.trim();
+if(!fullName||!artist)throw new Error(t("fillFields"));
 
-      if(!fullName||!artist)throw new Error(t("fillFields"));
+result=await db.auth.signUp({
+email,password,
+options:{
+emailRedirectTo:window.location.origin+window.location.pathname,
+data:{
+full_name:fullName,
+artist_name:artist,
+account_type:document.getElementById("accountType").value,
+selected_package:document.getElementById("packageName").value
+}
+}
+});
 
-      result=await db.auth.signUp({
-        email,password,
-        options:{
-          emailRedirectTo:window.location.origin+window.location.pathname,
-          data:{
-            full_name:fullName,
-            artist_name:artist,
-            account_type:document.getElementById("accountType").value,
-            selected_package:document.getElementById("packageName").value
-          }
-        }
-      });
-
-      if(result.error)throw result.error;
-
-      if(result.data.session){
-        await enterDashboard(result.data.user);
-      }else{
-        showMessage("message",t("signupSuccess"));
-      }
-    }else{
-      result=await db.auth.signInWithPassword({email,password});
-      if(result.error)throw result.error;
-      await enterDashboard(result.data.user);
-    }
-  }catch(error){
-    showMessage("message",error.message||t("loginError"),true);
-  }finally{
-    button.disabled=false;
-    button.textContent=authMode==="signup"?t("create"):t("login");
-  }
+if(result.error)throw result.error;
+if(result.data.session){
+await enterDashboard(result.data.user);
+}else{
+showMessage("message",t("signupSuccess"));
+}
+}else{
+result=await db.auth.signInWithPassword({email,password});
+if(result.error)throw result.error;
+await enterDashboard(result.data.user);
+}
+}catch(error){
+showMessage("message",error.message||t("loginError"),true);
+}finally{
+button.disabled=false;
+button.textContent=authMode==="signup"?t("create"):t("login");
+}
 }
 
 async function forgotPassword(){
-  const email=document.getElementById("email").value.trim();
-  if(!email){
-    showMessage("message",t("fillFields"),true);
-    return;
-  }
-
-  const {error}=await db.auth.resetPasswordForEmail(email,{
-    redirectTo:window.location.origin+window.location.pathname
-  });
-
-  if(error)showMessage("message",error.message,true);
-  else showMessage("message",t("resetSent"));
+const email=document.getElementById("email").value.trim();
+if(!email){
+showMessage("message",t("fillFields"),true);
+return;
+}
+const {error}=await db.auth.resetPasswordForEmail(email,{
+redirectTo:window.location.origin+window.location.pathname
+});
+if(error)showMessage("message",error.message,true);
+else showMessage("message",t("resetSent"));
 }
 
 async function enterDashboard(user){
-  currentUser=user;
+currentUser=user;
+let {data:profile,error}=await db.from("artist_profiles")
+.select("*").eq("id",user.id).maybeSingle();
+if(error)throw error;
 
-  let {data:profile,error}=await db.from("artist_profiles")
-    .select("*").eq("id",user.id).maybeSingle();
+if(!profile){
+const metadata=user.user_metadata||{};
+const created=await db.from("artist_profiles").insert({
+id:user.id,
+artist_name:metadata.artist_name||metadata.full_name||"Artist",
+account_type:metadata.account_type||"artist"
+}).select().single();
+if(created.error)throw created.error;
+profile=created.data;
+}
 
-  if(error)throw error;
-
-  if(!profile){
-    const metadata=user.user_metadata||{};
-    const created=await db.from("artist_profiles").insert({
-      id:user.id,
-      artist_name:metadata.artist_name||metadata.full_name||"Artist",
-      account_type:metadata.account_type||"artist"
-    }).select().single();
-
-    if(created.error)throw created.error;
-    profile=created.data;
-  }
-
-  currentProfile=profile;
-
-  document.getElementById("home").classList.add("hidden");
-  document.getElementById("authArea").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-  document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+profile.artist_name;
-  document.getElementById("profileArtist").value=profile.artist_name;
-  document.getElementById("profileType").value=profile.account_type;
-
-  openTab("overview",document.querySelector("nav button"));
-  await loadLibrary();
+currentProfile=profile;
+document.getElementById("home").classList.add("hidden");
+document.getElementById("authArea").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+profile.artist_name;
+document.getElementById("profileArtist").value=profile.artist_name;
+document.getElementById("profileType").value=profile.account_type;
+openTab("overview",document.querySelector("nav button"));
+await loadLibrary();
 }
 
 function openTab(name,button){
-  document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
-  document.getElementById(name).classList.remove("hidden");
-  document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));
-  if(button)button.classList.add("active");
-  if(name==="library")loadLibrary();
+document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
+document.getElementById(name).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));
+if(button)button.classList.add("active");
+if(name==="library")loadLibrary();
 }
 
 async function saveProfile(){
-  const artist=document.getElementById("profileArtist").value.trim();
-
-  if(!artist){
-    showMessage("profileMessage",t("fillFields"),true);
-    return;
-  }
-
-  const {data,error}=await db.from("artist_profiles")
-    .update({artist_name:artist})
-    .eq("id",currentUser.id).select().single();
-
-  if(error){
-    showMessage("profileMessage",error.message,true);
-    return;
-  }
-
-  currentProfile=data;
-  document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+artist;
-  showMessage("profileMessage",t("profileSaved"));
+const artist=document.getElementById("profileArtist").value.trim();
+if(!artist){
+showMessage("profileMessage",t("fillFields"),true);
+return;
+}
+const {data,error}=await db.from("artist_profiles")
+.update({artist_name:artist})
+.eq("id",currentUser.id).select().single();
+if(error){
+showMessage("profileMessage",error.message,true);
+return;
+}
+currentProfile=data;
+document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+artist;
+showMessage("profileMessage",t("profileSaved"));
 }
 
 function safeName(name){
-  return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,80);
+return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,80);
 }
 
+/* COVER PREVIEW */
+document.getElementById("coverFile").addEventListener("change",function(){
+const file=this.files[0];
+const preview=document.getElementById("coverPreview");
+preview.innerHTML="";
+if(!file)return;
+
+if(!file.type.startsWith("image/")){
+showMessage("uploadMessage",t("imageOnly"),true);
+this.value="";
+return;
+}
+
+const img=document.createElement("img");
+img.className="preview";
+img.alt="Cover preview";
+img.src=URL.createObjectURL(file);
+preview.appendChild(img);
+});
+
+/* UPLOAD AUDIO AND COVER */
 async function uploadMusic(){
-  const title=document.getElementById("songTitle").value.trim();
-  const genre=document.getElementById("genre").value;
-  const file=document.getElementById("audioFile").files[0];
-  const button=document.getElementById("uploadButton");
+const title=document.getElementById("songTitle").value.trim();
+const genre=document.getElementById("genre").value;
+const file=document.getElementById("audioFile").files[0];
+const cover=document.getElementById("coverFile").files[0];
+const button=document.getElementById("uploadButton");
 
-  if(!title||!file){
-    showMessage("uploadMessage",t("fillFields"),true);
-    return;
-  }
-
-  if(!file.type.startsWith("audio/")){
-    showMessage("uploadMessage",t("audioOnly"),true);
-    return;
-  }
-
-  button.disabled=true;
-  button.textContent=t("wait");
-
-  let uploadedPath=null;
-
-  try{
-    const extension=file.name.includes(".")?file.name.split(".").pop():"audio";
-    const path=currentUser.id+"/"+Date.now()+"-"+safeName(title)+"."+safeName(extension);
-
-    const uploadResult=await db.storage.from(BUCKET_NAME).upload(path,file,{
-      cacheControl:"3600",
-      upsert:false,
-      contentType:file.type
-    });
-
-    if(uploadResult.error)throw uploadResult.error;
-    uploadedPath=path;
-
-    const {error:dbError}=await db.from("tracks").insert({
-      user_id:currentUser.id,
-      artist_name:currentProfile.artist_name,
-      account_type:currentProfile.account_type,
-      song_title:title,
-      genre:genre,
-      audio_path:path,
-      created_at:new Date().toISOString()
-    });
-
-    if(dbError){
-      await db.storage.from(BUCKET_NAME).remove([uploadedPath]);
-      throw dbError;
-    }
-
-    showMessage("uploadMessage",t("uploadSuccess"));
-    document.getElementById("songTitle").value="";
-    document.getElementById("audioFile").value="";
-    await loadLibrary();
-
-  }catch(error){
-    showMessage("uploadMessage",error.message,true);
-  }finally{
-    button.disabled=false;
-    button.textContent=t("uploadButton");
-  }
+if(!title||!file||!cover){
+showMessage("uploadMessage",t("fillFields"),true);
+return;
+}
+if(!file.type.startsWith("audio/")){
+showMessage("uploadMessage",t("audioOnly"),true);
+return;
+}
+if(!cover.type.startsWith("image/")){
+showMessage("uploadMessage",t("imageOnly"),true);
+return;
 }
 
+button.disabled=true;
+button.textContent=t("wait");
+
+let audioPath=null;
+let coverPath=null;
+
+try{
+const folder=currentUser.id+"/"+Date.now();
+const audioExtension=file.name.includes(".")?file.name.split(".").pop():"audio";
+const imageExtension=cover.name.includes(".")?cover.name.split(".").pop():"jpg";
+
+audioPath=folder+"-"+safeName(title)+"."+safeName(audioExtension);
+coverPath=folder+"-"+safeName(title)+"-cover."+safeName(imageExtension);
+
+const audioResult=await db.storage.from(BUCKET_NAME).upload(audioPath,file,{
+cacheControl:"3600",
+upsert:false,
+contentType:file.type
+});
+if(audioResult.error)throw audioResult.error;
+
+const coverResult=await db.storage.from(BUCKET_NAME).upload(coverPath,cover,{
+cacheControl:"3600",
+upsert:false,
+contentType:cover.type
+});
+if(coverResult.error){
+await db.storage.from(BUCKET_NAME).remove([audioPath]);
+throw coverResult.error;
+}
+
+const {error:dbError}=await db.from("tracks").insert({
+user_id:currentUser.id,
+artist_name:currentProfile.artist_name,
+account_type:currentProfile.account_type,
+song_title:title,
+genre:genre,
+audio_path:audioPath,
+cover_path:coverPath,
+created_at:new Date().toISOString()
+});
+
+if(dbError){
+await db.storage.from(BUCKET_NAME).remove([audioPath,coverPath]);
+throw dbError;
+}
+
+showMessage("uploadMessage",t("uploadSuccess"));
+document.getElementById("songTitle").value="";
+document.getElementById("audioFile").value="";
+document.getElementById("coverFile").value="";
+document.getElementById("coverPreview").innerHTML="";
+await loadLibrary();
+
+}catch(error){
+showMessage("uploadMessage",error.message,true);
+}finally{
+button.disabled=false;
+button.textContent=t("uploadButton");
+}
+}
+
+/* LOAD MUSIC LIBRARY WITH COVER */
 async function loadLibrary(){
-  if(!currentUser)return;
+if(!currentUser)return;
 
-  const list=document.getElementById("musicList");
-  list.textContent=t("wait");
+const list=document.getElementById("musicList");
+list.textContent=t("wait");
 
-  const {data,error}=await db.from("tracks")
-    .select("*")
-    .eq("user_id",currentUser.id)
-    .order("created_at",{ascending:false});
+const {data,error}=await db.from("tracks")
+.select("*")
+.eq("user_id",currentUser.id)
+.order("created_at",{ascending:false});
 
-  if(error){
-    list.textContent=error.message;
-    return;
-  }
+if(error){
+list.textContent=error.message;
+return;
+}
 
-  const tracks=data||[];
-  document.getElementById("musicCount").textContent=tracks.length;
+const tracks=data||[];
+document.getElementById("musicCount").textContent=tracks.length;
 
-  if(tracks.length===0){
-    list.textContent=t("noSongs");
-    return;
-  }
+if(tracks.length===0){
+list.textContent=t("noSongs");
+return;
+}
 
-  list.innerHTML="";
+list.innerHTML="";
 
-  tracks.forEach(track=>{
-    const row=document.createElement("div");
-    row.className="track";
+for(const track of tracks){
+const row=document.createElement("div");
+row.className="track";
 
-    const details=document.createElement("div");
-    const title=document.createElement("strong");
-    title.textContent=track.song_title||"Untitled";
-    const genreText=document.createElement("small");
-    genreText.textContent=" · "+(track.genre||"");
-    details.append(title,genreText);
+if(track.cover_path){
+const img=document.createElement("img");
+img.className="cover";
+img.alt="Song cover";
 
-    const play=document.createElement("button");
-    play.textContent=t("play");
-    play.onclick=()=>playMusic(track.audio_path);
+const coverResult=await db.storage.from(BUCKET_NAME)
+.createSignedUrl(track.cover_path,3600);
 
-    const remove=document.createElement("button");
-    remove.textContent=t("delete");
-    remove.className="danger";
-    remove.onclick=()=>deleteMusic(track);
+if(!coverResult.error){
+img.src=coverResult.data.signedUrl;
+}else{
+img.alt="Cover unavailable";
+}
+row.appendChild(img);
+}
 
-    row.append(details,play,remove);
-    list.appendChild(row);
-  });
+const details=document.createElement("div");
+details.className="track-info";
+
+const title=document.createElement("strong");
+title.textContent=track.song_title||"Untitled";
+
+const genreText=document.createElement("small");
+genreText.textContent=" · "+(track.genre||"");
+
+details.append(title,genreText);
+
+const play=document.createElement("button");
+play.textContent=t("play");
+play.onclick=()=>playMusic(track.audio_path);
+
+const remove=document.createElement("button");
+remove.textContent=t("delete");
+remove.className="danger";
+remove.onclick=()=>deleteMusic(track);
+
+row.append(details,play,remove);
+list.appendChild(row);
+}
 }
 
 async function playMusic(path){
-  const {data,error}=await db.storage.from(BUCKET_NAME).createSignedUrl(path,3600);
-
-  if(error){
-    alert(error.message);
-    return;
-  }
-
-  const audio=new Audio(data.signedUrl);
-  audio.play().catch(()=>alert("Unable to play this audio."));
+const {data,error}=await db.storage.from(BUCKET_NAME).createSignedUrl(path,3600);
+if(error){
+alert(error.message);
+return;
+}
+const audio=new Audio(data.signedUrl);
+audio.play().catch(()=>alert("Unable to play this audio."));
 }
 
 async function deleteMusic(track){
-  if(!confirm(t("confirmDelete")))return;
+if(!confirm(t("confirmDelete")))return;
 
-  const storageResult=await db.storage.from(BUCKET_NAME).remove([track.audio_path]);
+const paths=[track.audio_path];
+if(track.cover_path)paths.push(track.cover_path);
 
-  if(storageResult.error){
-    alert(storageResult.error.message);
-    return;
-  }
+const storageResult=await db.storage.from(BUCKET_NAME).remove(paths);
+if(storageResult.error){
+alert(storageResult.error.message);
+return;
+}
 
-  const {error}=await db.from("tracks")
-    .delete()
-    .eq("id",track.id)
-    .eq("user_id",currentUser.id);
+const {error}=await db.from("tracks")
+.delete()
+.eq("id",track.id)
+.eq("user_id",currentUser.id);
 
-  if(error){
-    alert(error.message);
-    return;
-  }
-
-  await loadLibrary();
+if(error){
+alert(error.message);
+return;
+}
+await loadLibrary();
 }
 
 async function logout(){
-  const {error}=await db.auth.signOut();
-
-  if(error){
-    alert(error.message);
-    return;
-  }
-
-  currentUser=null;
-  currentProfile=null;
-  goHome();
+const {error}=await db.auth.signOut();
+if(error){
+alert(error.message);
+return;
+}
+currentUser=null;
+currentProfile=null;
+goHome();
 }
 
 async function restoreSession(){
-  const {data,error}=await db.auth.getSession();
-  if(error)return;
-
-  if(data.session){
-    try{
-      await enterDashboard(data.session.user);
-    }catch(e){
-      showAuth("login");
-      showMessage("message",e.message,true);
-    }
-  }
+const {data,error}=await db.auth.getSession();
+if(error)return;
+if(data.session){
+try{
+await enterDashboard(data.session.user);
+}catch(e){
+showAuth("login");
+showMessage("message",e.message,true);
+}
+}
 }
 
 const savedLanguage=localStorage.getItem("zego-language");
 setLanguage(savedLanguage==="en"?"en":"sw");
 restoreSession();
 </script>
-
 </body>
 </html>
