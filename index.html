@@ -355,14 +355,32 @@ previewMissing:"This song has no preview.",price:"Price",paymentNote:"Paid downl
 
 function t(key){return words[lang][key]||key}
 function setLanguage(value){
-lang=value;document.documentElement.lang=value;
+lang=value==="en"?"en":"sw";
+document.documentElement.lang=lang;
+// Translate every fixed label, including both the dashboard tab and its panel heading.
 document.querySelectorAll("[data-t]").forEach(el=>{
-const key=el.getAttribute("data-t");if(words[lang][key])el.textContent=words[lang][key];
+ const key=el.getAttribute("data-t");
+ if(words[lang] && Object.prototype.hasOwnProperty.call(words[lang],key)) el.textContent=words[lang][key];
 });
-document.getElementById("language").value=value;
+const packageTitle=words[lang].myPackages;
+const packageTabButton=document.querySelector('nav button[onclick*="packagesTab"]');
+const packageHeading=document.querySelector("#packagesTab h2");
+if(packageTabButton)packageTabButton.textContent=packageTitle;
+if(packageHeading)packageHeading.textContent=packageTitle;
+const packageChoice=document.getElementById("zegoPackageChoice");
+if(packageChoice){
+ const period=lang==="en"?"/ year":"/ mwaka";
+ [...packageChoice.options].forEach(option=>{
+  const names={solo:"Solo",label_starter:"Label Starter",label_pro:"Label Pro",enterprise:"Enterprise"};
+  const amounts={solo:"30,000",label_starter:"100,000",label_pro:"180,000",enterprise:"300,000"};
+  option.textContent=names[option.value]+" — TSh "+amounts[option.value]+" "+period;
+ });
+}
+document.getElementById("language").value=lang;
 document.getElementById("authTitle").textContent=authMode==="signup"?t("create"):t("login");
 document.getElementById("authButton").textContent=authMode==="signup"?t("create"):t("login");
-updateSwitchText();localStorage.setItem("zego-language",value);
+updateSwitchText();localStorage.setItem("zego-language",lang);
+if(currentUser)zegoLoadPackage();
 }
 function showMessage(id,message,error=false){
 const el=document.getElementById(id);el.textContent=message;
