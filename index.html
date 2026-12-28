@@ -100,10 +100,10 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <section class="section">
 <h2 data-t="packages">Packages</h2>
 <div class="cards">
-<div class="card"><h3>Solo</h3><h2>TSh 30,000</h2><p data-t="annual">Kwa mwaka.</p><p data-t="soloSeats">Msanii 1</p><p data-t="soloDesc">Akaunti moja ya msanii.</p></div>
-<div class="card"><h3>Label Starter</h3><h2>TSh 100,000</h2><p data-t="annual">Kwa mwaka.</p><p data-t="starterSeats">Hadi wasanii 5</p><p data-t="starterDesc">Simamia wasanii hadi watano.</p></div>
-<div class="card"><h3>Label Pro</h3><h2>TSh 180,000</h2><p data-t="annual">Kwa mwaka.</p><p data-t="proSeats">Hadi wasanii 10</p><p data-t="proDesc">Simamia wasanii hadi kumi.</p></div>
-<div class="card"><h3>Enterprise</h3><h2>TSh 300,000</h2><p data-t="annual">Kwa mwaka.</p><p data-t="enterpriseSeats">Hadi wasanii 20</p><p data-t="enterpriseDesc">Kwa lebo zenye wasanii wengi.</p></div>
+<div class="card"><h3>Solo</h3><h2>TSh 30,000</h2><p data-t="annual">Kwa mwaka.</p></div>
+<div class="card"><h3>Label Starter</h3><h2>TSh 100,000</h2><p data-t="annual">Kwa mwaka.</p></div>
+<div class="card"><h3>Label Pro</h3><h2>TSh 180,000</h2><p data-t="annual">Kwa mwaka.</p></div>
+<div class="card"><h3>Enterprise</h3><h2>TSh 300,000</h2><p data-t="annual">Kwa mwaka.</p></div>
 </div>
 </section>
 </main>
@@ -139,6 +139,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <nav>
 <button class="active" onclick="openTab('overview',this)" data-t="overview">Muhtasari</button>
 <button onclick="openTab('packagesTab',this)">Vifurushi Vyangu</button>
+<button id="labelNav" class="hidden" onclick="openTab('labelArtists',this)">Wasanii wa Label</button>
 <button onclick="openTab('profile',this)" data-t="profile">Profile</button>
 <button onclick="openTab('upload',this)" data-t="upload">Pakia Muziki</button>
 <button onclick="openTab('library',this)" data-t="library">Maktaba</button>
@@ -173,6 +174,17 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <div id="zegoPackageMessage"></div>
 </div>
 
+<div id="labelArtists" class="tab panel hidden">
+<h2>Wasanii wa Label</h2>
+<p>Ongeza na simamia profile za wasanii wanaosimamiwa na akaunti hii ya Label. Kikomo kinategemea kifurushi chako kilichoidhinishwa.</p>
+<label>Jina la msanii mpya</label>
+<input id="newLabelArtistName" placeholder="Jina la msanii">
+<button onclick="addLabelArtist()">Ongeza Msanii</button>
+<div id="labelArtistMessage"></div>
+<div id="labelArtistCount"></div>
+<div id="labelArtistList"></div>
+</div>
+
 <div id="profile" class="tab panel hidden">
 <h2 data-t="artistProfile">Profile ya Msanii</h2>
 <label data-t="artistName">Jina la msanii</label>
@@ -186,6 +198,10 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <div id="upload" class="tab panel hidden">
 <h2 data-t="upload">Pakia Muziki</h2>
 <p data-t="uploadText">Pakia wimbo mzima pamoja na preview yake kwa mashabiki.</p>
+<div id="labelUploadArtistWrap" class="hidden">
+<label>Msanii anayepakia wimbo</label>
+<select id="labelUploadArtist"><option value="">Chagua msanii</option></select>
+</div>
 <label data-t="songTitle">Jina la wimbo</label>
 <input id="songTitle" placeholder="Song title">
 <label data-t="genre">Aina ya muziki</label>
@@ -270,7 +286,7 @@ publicTitle:"Muziki wa Mashabiki",publicDescription:"Sikiliza preview za nyimbo 
 loadingMusic:"Inatafuta nyimbo...",noPublicMusic:"Hakuna nyimbo zilizochapishwa kwa sasa.",
 play:"Cheza",about:"Kuhusu ZEGO",aboutText:"ZEGO MUSIC inalenga kuwapa wasanii nafasi ya kusimamia muziki wao na kufikia mashabiki wao.",
 services:"Huduma Zetu",distributionText:"Huduma za usambazaji wa muziki.",dashboardText:"Simamia akaunti yako ya msanii.",
-fanText:"Muziki kwa mashabiki.",packages:"Packages",annual:"Kwa mwaka.",soloSeats:"Msanii 1",soloDesc:"Akaunti moja ya msanii.",starterSeats:"Hadi wasanii 5",starterDesc:"Simamia wasanii hadi watano.",proSeats:"Hadi wasanii 10",proDesc:"Simamia wasanii hadi kumi.",enterpriseSeats:"Hadi wasanii 20",enterpriseDesc:"Kwa lebo zenye wasanii wengi.",fullName:"Jina kamili",
+fanText:"Muziki kwa mashabiki.",packages:"Packages",annual:"Kwa mwaka.",fullName:"Jina kamili",
 artistName:"Jina la msanii au label",accountType:"Aina ya akaunti",package:"Package",password:"Password",
 forgot:"Umesahau password?",backHome:"Rudi mwanzo",overview:"Muhtasari",profile:"Profile",
 upload:"Pakia Muziki",library:"Maktaba",streams:"Streams",earnings:"Mapato",withdrawals:"Malipo",
@@ -305,7 +321,7 @@ publicTitle:"Music for Fans",publicDescription:"Listen to song previews publishe
 loadingMusic:"Loading music...",noPublicMusic:"There are no published songs yet.",play:"Play",
 about:"About ZEGO",aboutText:"ZEGO MUSIC gives artists a place to manage their music and reach fans.",
 services:"Our Services",distributionText:"Music distribution services.",dashboardText:"Manage your artist account.",
-fanText:"Music for fans.",packages:"Packages",annual:"Per year.",soloSeats:"1 artist",soloDesc:"One artist account.",starterSeats:"Up to 5 artists",starterDesc:"Manage up to five artists.",proSeats:"Up to 10 artists",proDesc:"Manage up to ten artists.",enterpriseSeats:"Up to 20 artists",enterpriseDesc:"For labels with larger artist rosters.",fullName:"Full Name",
+fanText:"Music for fans.",packages:"Packages",annual:"Per year.",fullName:"Full Name",
 artistName:"Artist / Label Name",accountType:"Account Type",package:"Package",password:"Password",
 forgot:"Forgot password?",backHome:"Back to Home",overview:"Overview",profile:"Profile",
 upload:"Music Upload",library:"Library",streams:"Streams",earnings:"Earnings",withdrawals:"Withdrawals",
@@ -426,13 +442,17 @@ document.getElementById("dashboard").classList.remove("hidden");
 document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+profile.artist_name;
 document.getElementById("profileArtist").value=profile.artist_name;
 document.getElementById("profileType").value=profile.account_type;
+const isLabel=String(profile.account_type||"").toLowerCase()==="label";
+document.getElementById("labelNav").classList.toggle("hidden",!isLabel);
+document.getElementById("labelUploadArtistWrap").classList.toggle("hidden",!isLabel);
 openTab("overview",document.querySelector("nav button"));await loadLibrary();await zegoLoadPackage();
+if(isLabel)await loadLabelArtists();
 }
 function openTab(name,button){
 document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
 document.getElementById(name).classList.remove("hidden");
 document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));
-if(button)button.classList.add("active");if(name==="library")loadLibrary();
+if(button)button.classList.add("active");if(name==="library")loadLibrary();if(name==="labelArtists")loadLabelArtists();
 }
 async function saveProfile(){
 const artist=document.getElementById("profileArtist").value.trim();
@@ -442,6 +462,41 @@ if(error){showMessage("profileMessage",error.message,true);return}
 currentProfile=data;document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+artist;
 showMessage("profileMessage",t("profileSaved"));
 }
+async function loadLabelArtists(){
+ if(!currentUser||String(currentProfile?.account_type||"").toLowerCase()!=="label")return;
+ const list=document.getElementById("labelArtistList");
+ const select=document.getElementById("labelUploadArtist");
+ list.textContent="Inapakia wasanii...";
+ const {data,error}=await db.from("zego_label_artists").select("id,artist_name,created_at").eq("label_user_id",currentUser.id).order("created_at",{ascending:true});
+ if(error){list.textContent="Imeshindikana kusoma wasanii: "+error.message;return;}
+ const artists=data||[];
+ document.getElementById("labelArtistCount").textContent="Wasanii waliosajiliwa: "+artists.length;
+ select.innerHTML='<option value="">Chagua msanii</option>';
+ list.innerHTML="";
+ artists.forEach(a=>{
+  const option=document.createElement("option");option.value=a.id;option.textContent=a.artist_name;select.appendChild(option);
+  const row=document.createElement("div");row.className="track";
+  const name=document.createElement("strong");name.className="track-info";name.textContent=a.artist_name;
+  const remove=document.createElement("button");remove.className="danger";remove.textContent="Ondoa";remove.onclick=()=>removeLabelArtist(a.id,a.artist_name);
+  row.append(name,remove);list.appendChild(row);
+ });
+ if(!artists.length)list.textContent="Bado hujaongeza msanii.";
+}
+async function addLabelArtist(){
+ const input=document.getElementById("newLabelArtistName");
+ const name=input.value.trim();
+ if(!name){showMessage("labelArtistMessage","Andika jina la msanii.",true);return;}
+ const {error}=await db.from("zego_label_artists").insert({label_user_id:currentUser.id,artist_name:name});
+ if(error){showMessage("labelArtistMessage",error.message,true);return;}
+ input.value="";showMessage("labelArtistMessage","Msanii ameongezwa.");await loadLabelArtists();
+}
+async function removeLabelArtist(id,name){
+ if(!confirm("Una uhakika unataka kumuondoa "+name+" kwenye Label?"))return;
+ const {error}=await db.from("zego_label_artists").delete().eq("id",id).eq("label_user_id",currentUser.id);
+ if(error){showMessage("labelArtistMessage",error.message,true);return;}
+ showMessage("labelArtistMessage","Msanii ameondolewa.");await loadLabelArtists();
+}
+
 function safeName(name){
 return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,80);
 }
@@ -485,6 +540,9 @@ openTab("packagesTab",packageNav);
 await zegoLoadPackage();
 return;
 }
+const isLabel=String(currentProfile?.account_type||"").toLowerCase()==="label";
+const selectedLabelArtist=isLabel?document.getElementById("labelUploadArtist").value:"";
+if(isLabel&&!selectedLabelArtist){showMessage("uploadMessage","Chagua msanii wa Label kwanza.",true);return;}
 const title=document.getElementById("songTitle").value.trim();
 const genre=document.getElementById("genre").value;
 const file=document.getElementById("audioFile").files[0];
@@ -526,8 +584,11 @@ if(result.error)throw result.error;
 await uploadOne(audioPath,file);
 await uploadOne(previewPath,preview);
 await uploadOne(coverPath,cover);
+const selectedArtist=isLabel?((await db.from("zego_label_artists").select("id,artist_name").eq("id",selectedLabelArtist).eq("label_user_id",currentUser.id).single()).data):null;
+if(isLabel&&!selectedArtist)throw new Error("Msanii wa Label hakupatikana. Refresh kisha jaribu tena.");
 const {error:dbError}=await db.from("tracks").insert({
-user_id:currentUser.id,artist_name:currentProfile.artist_name,
+user_id:currentUser.id,artist_name:isLabel?selectedArtist.artist_name:currentProfile.artist_name,
+label_artist_id:isLabel?selectedArtist.id:null,
 account_type:currentProfile.account_type,song_title:title,genre:genre,
 audio_path:audioPath,preview_path:previewPath,cover_path:coverPath,
 price_tsh:Number(priceValue||0),...urls,created_at:new Date().toISOString()
