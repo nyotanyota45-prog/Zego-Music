@@ -323,7 +323,7 @@ publicTitle:"Music for Fans",publicDescription:"Listen to song previews publishe
 loadingMusic:"Loading music...",noPublicMusic:"There are no published songs yet.",play:"Play",
 about:"About ZEGO",aboutText:"ZEGO MUSIC gives artists a place to manage their music and reach fans.",
 services:"Our Services",distributionText:"Music distribution services.",dashboardText:"Manage your artist account.",
-fanText:"Music for fans.",packages:"Packages",annual:"Per year.",fullName:"Full Name",
+fanText:"Music for fans.",packages:"Packages",annual:"Year",fullName:"Full Name",
 artistName:"Artist / Label Name",accountType:"Account Type",package:"Package",password:"Password",
 forgot:"Forgot password?",backHome:"Back to Home",overview:"Overview",profile:"Profile",
 upload:"Music Upload",library:"Library",streams:"Streams",earnings:"Earnings",withdrawals:"Withdrawals",
@@ -362,6 +362,8 @@ document.querySelectorAll("[data-t]").forEach(el=>{
  const key=el.getAttribute("data-t");
  if(words[lang] && Object.prototype.hasOwnProperty.call(words[lang],key)) el.textContent=words[lang][key];
 });
+// Keep package billing-period labels synchronized with the selected language.
+document.querySelectorAll("[data-t=\"annual\"]").forEach(el=>{el.textContent=lang==="en"?"Year":"Kwa mwaka.";});
 const packageTitle=words[lang].myPackages;
 const packageTabButton=document.querySelector('nav button[onclick*="packagesTab"]');
 const packageHeading=document.querySelector("#packagesTab h2");
@@ -369,7 +371,7 @@ if(packageTabButton)packageTabButton.textContent=packageTitle;
 if(packageHeading)packageHeading.textContent=packageTitle;
 const packageChoice=document.getElementById("zegoPackageChoice");
 if(packageChoice){
- const period=lang==="en"?"/ year":"/ mwaka";
+ const period=lang==="en"?"/ Year":"/ mwaka";
  [...packageChoice.options].forEach(option=>{
   const names={solo:"Solo",label_starter:"Label Starter",label_pro:"Label Pro",enterprise:"Enterprise"};
   const amounts={solo:"30,000",label_starter:"100,000",label_pro:"180,000",enterprise:"300,000"};
