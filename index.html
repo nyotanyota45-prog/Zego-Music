@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -177,11 +176,10 @@ footer{text-align:center;padding:30px;border-top:1px solid var(--line);color:#9b
 <label data-t="audioFile">Faili la sauti</label>
 <input id="audioFile" type="file" accept="audio/*">
 
-
 <label data-t="coverImage">Picha ya Cover ya Wimbo</label>
 <input id="coverFile" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
 
-<small>
+<small data-t="coverRules">
 Format: JPG, JPEG au PNG<br>
 Vipimo: 3000 × 3000 pixels<br>
 Ukubwa wa juu: 10 MB
@@ -223,6 +221,7 @@ Ukubwa wa juu: 10 MB
 <script>
 const SUPABASE_URL="https://yxmfcwutteftpcgvyncf.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_oyB-X_eCQSqQ5u-oTkTP7Q_pDoE3M2V";
+/* Hakikisha jina hili linafanana kabisa na bucket iliyopo Supabase Storage. */
 const BUCKET_NAME="music-files";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 
@@ -230,6 +229,7 @@ let currentUser=null;
 let currentProfile=null;
 let lang="sw";
 let authMode="login";
+let previewObjectUrl=null;
 
 const words={
 sw:{
@@ -243,6 +243,8 @@ forgot:"Umesahau password?",backHome:"Rudi mwanzo",overview:"Muhtasari",profile:
 accountStatus:"Hali ya akaunti",active:"Active",uploadedMusic:"Nyimbo zilizopakiwa",notConnected:"Bado hazijaunganishwa.",
 artistProfile:"Profile ya Msanii",save:"Hifadhi",uploadText:"Chagua faili la sauti na uweke jina la wimbo.",
 songTitle:"Jina la wimbo",genre:"Aina ya muziki",audioFile:"Faili la sauti",coverImage:"Picha ya Cover ya Wimbo",uploadButton:"Pakia Wimbo",privateStorage:"Nyimbo zako zinahifadhiwa kwa faragha.",
+coverRules:"Format: JPG, JPEG au PNG · Vipimo: 3000 × 3000 pixels · Ukubwa wa juu: 10 MB",
+coverSize:"Picha ya cover isizidi 10 MB.",coverDimensions:"Vipimo vya picha lazima viwe 3000 × 3000 pixels.",
 refresh:"Refresh",streamsNote:"Taarifa za streams bado hazijaunganishwa na majukwaa ya muziki.",
 earningsNote:"Mfumo wa mapato na royalties bado haujaunganishwa.",withdrawalsNote:"Huduma ya kutoa fedha bado haijaunganishwa.",
 minimumWithdrawal:"Kiwango cha chini cha ombi la kutoa fedha: TSh 100,000.",
@@ -250,7 +252,7 @@ logout:"Toka",switchLogin:"Una akaunti? Ingia hapa",switchSignup:"Huna akaunti? 
 create:"Tengeneza Akaunti",wait:"Subiri...",loginError:"Imeshindikana kuingia.",signupSuccess:"Akaunti imetengenezwa. Angalia email yako kuthibitisha akaunti, kisha ingia.",
 fillFields:"Tafadhali jaza sehemu zote.",profileSaved:"Profile imehifadhiwa.",uploadSuccess:"Wimbo na cover vimepakiwa na kuhifadhiwa.",
 noSongs:"Bado hujapakia nyimbo.",play:"Cheza",delete:"Futa",confirmDelete:"Una uhakika unataka kufuta wimbo huu?",
-resetSent:"Angalia email yako kwa link ya kubadilisha password.",audioOnly:"Tafadhali chagua faili la sauti.",imageOnly:"Tafadhali chagua picha sahihi."
+resetSent:"Angalia email yako kwa link ya kubadilisha password.",audioOnly:"Tafadhali chagua faili la sauti.",imageOnly:"Tafadhali chagua picha ya JPG, JPEG au PNG."
 },
 en:{
 heroText:"A platform for artists and music labels.",join:"Join ZEGO",login:"Login",
@@ -263,6 +265,8 @@ forgot:"Forgot password?",backHome:"Back to Home",overview:"Overview",profile:"P
 accountStatus:"Account Status",active:"Active",uploadedMusic:"Uploaded Music",notConnected:"Not connected yet.",
 artistProfile:"Artist Profile",save:"Save",uploadText:"Choose an audio file and enter the song title.",
 songTitle:"Song Title",genre:"Music Genre",audioFile:"Audio File",coverImage:"Song Cover Image",uploadButton:"Upload Song",privateStorage:"Your music is stored privately.",
+coverRules:"Format: JPG, JPEG or PNG · Dimensions: 3000 × 3000 pixels · Maximum size: 10 MB",
+coverSize:"Cover image must not exceed 10 MB.",coverDimensions:"Cover image must be exactly 3000 × 3000 pixels.",
 refresh:"Refresh",streamsNote:"Streaming data is not yet connected to music platforms.",
 earningsNote:"The earnings and royalties system is not connected yet.",withdrawalsNote:"Withdrawals are not connected yet.",
 minimumWithdrawal:"Minimum withdrawal request: TSh 100,000.",
@@ -270,7 +274,7 @@ logout:"Logout",switchLogin:"Already have an account? Login here",switchSignup:"
 create:"Create Account",wait:"Please wait...",loginError:"Login failed.",signupSuccess:"Account created. Check your email to confirm, then log in.",
 fillFields:"Please complete all required fields.",profileSaved:"Profile saved.",uploadSuccess:"Song and cover uploaded successfully.",
 noSongs:"You have not uploaded any songs yet.",play:"Play",delete:"Delete",confirmDelete:"Are you sure you want to delete this song?",
-resetSent:"Check your email for the password reset link.",audioOnly:"Please select an audio file.",imageOnly:"Please select a valid image."
+resetSent:"Check your email for the password reset link.",audioOnly:"Please select an audio file.",imageOnly:"Please select a JPG, JPEG, or PNG image."
 }
 };
 
@@ -452,24 +456,62 @@ function safeName(name){
 return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,80);
 }
 
+/* HAKIKI COVER: JPG/JPEG/PNG, hadi 10 MB, na 3000 x 3000 pixels. */
+async function validateCover(file){
+if(!file)return {valid:false,message:t("imageOnly")};
+
+const allowedTypes=["image/jpeg","image/png"];
+if(!allowedTypes.includes(file.type)){
+return {valid:false,message:t("imageOnly")};
+}
+if(file.size>10*1024*1024){
+return {valid:false,message:t("coverSize")};
+}
+
+const objectUrl=URL.createObjectURL(file);
+try{
+const dimensions=await new Promise((resolve,reject)=>{
+const image=new Image();
+image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight});
+image.onerror=()=>reject(new Error(t("imageOnly")));
+image.src=objectUrl;
+});
+if(dimensions.width!==3000||dimensions.height!==3000){
+return {valid:false,message:t("coverDimensions")};
+}
+return {valid:true};
+}catch(error){
+return {valid:false,message:error.message||t("imageOnly")};
+}finally{
+URL.revokeObjectURL(objectUrl);
+}
+}
+
 /* COVER PREVIEW */
-document.getElementById("coverFile").addEventListener("change",function(){
+document.getElementById("coverFile").addEventListener("change",async function(){
 const file=this.files[0];
 const preview=document.getElementById("coverPreview");
 preview.innerHTML="";
+if(previewObjectUrl){
+URL.revokeObjectURL(previewObjectUrl);
+previewObjectUrl=null;
+}
 if(!file)return;
 
-if(!file.type.startsWith("image/")){
-showMessage("uploadMessage",t("imageOnly"),true);
+const result=await validateCover(file);
+if(!result.valid){
+showMessage("uploadMessage",result.message,true);
 this.value="";
 return;
 }
 
+previewObjectUrl=URL.createObjectURL(file);
 const img=document.createElement("img");
 img.className="preview";
 img.alt="Cover preview";
-img.src=URL.createObjectURL(file);
+img.src=previewObjectUrl;
 preview.appendChild(img);
+showMessage("uploadMessage",lang==="sw"?"Cover iko sawa.":"Cover is valid.");
 });
 
 /* UPLOAD AUDIO AND COVER */
@@ -488,8 +530,9 @@ if(!file.type.startsWith("audio/")){
 showMessage("uploadMessage",t("audioOnly"),true);
 return;
 }
-if(!cover.type.startsWith("image/")){
-showMessage("uploadMessage",t("imageOnly"),true);
+const coverValidation=await validateCover(cover);
+if(!coverValidation.valid){
+showMessage("uploadMessage",coverValidation.message,true);
 return;
 }
 
@@ -545,6 +588,10 @@ document.getElementById("songTitle").value="";
 document.getElementById("audioFile").value="";
 document.getElementById("coverFile").value="";
 document.getElementById("coverPreview").innerHTML="";
+if(previewObjectUrl){
+URL.revokeObjectURL(previewObjectUrl);
+previewObjectUrl=null;
+}
 await loadLibrary();
 
 }catch(error){
