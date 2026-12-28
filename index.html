@@ -42,8 +42,7 @@ border:1px solid #344339;border-radius:7px
 header select{width:auto;margin:0;padding:9px}
 label{display:block;color:#c5d0c8;font-size:14px}
 .hero{
-text-align:center;padding:70px 20px;
-border-radius:15px;
+text-align:center;padding:65px 20px;border-radius:15px;
 background:linear-gradient(130deg,#12301e,#0b110d)
 }
 .hero h1{font-size:clamp(36px,7vw,65px);margin:0}
@@ -88,17 +87,29 @@ background:#193321;color:#c1f1d0
 .error{background:#391c1c;color:#ffc1c1}
 .public-track{
 background:#111914;border:1px solid #29372d;
-border-radius:12px;padding:14px;margin-bottom:14px
+border-radius:12px;padding:15px;margin-bottom:15px;
+display:flex;gap:15px;align-items:center;flex-wrap:wrap
 }
 .public-track img{
-width:100%;max-width:180px;aspect-ratio:1;
-object-fit:cover;border-radius:9px
+width:125px;height:125px;object-fit:cover;
+border-radius:9px;background:#27352b
 }
-.public-track audio{width:100%;margin-top:12px}
+.public-info{flex:1;min-width:150px}
+.public-info h3{margin:4px 0;color:var(--green)}
+.player{
+position:sticky;bottom:0;z-index:10;
+background:#101a13;border-top:1px solid var(--green);
+padding:13px;text-align:center
+}
+.player-title{font-weight:bold;margin-bottom:8px}
+.player-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.player button{min-width:75px}
+#playerStatus{font-size:12px;color:#b6c7ba;margin-top:5px}
 footer{
 text-align:center;padding:30px;
 border-top:1px solid var(--line);color:#9ba99f
 }
+a{color:var(--green)}
 </style>
 </head>
 
@@ -121,15 +132,10 @@ border-top:1px solid var(--line);color:#9ba99f
 <button class="secondary" onclick="showAuth('login')" data-t="login">Ingia</button>
 </section>
 
-<!-- PUBLIC MUSIC LIBRARY -->
 <section class="section" id="publicSection">
 <h2 class="green" data-t="publicTitle">Muziki wa Mashabiki</h2>
-<p data-t="publicDescription">
-Sikiliza nyimbo zilizochapishwa na wasanii wa ZEGO MUSIC.
-</p>
-<button class="secondary" onclick="loadPublicTracks()" data-t="refresh">
-Refresh
-</button>
+<p data-t="publicDescription">Sikiliza nyimbo zilizochapishwa na wasanii wa ZEGO MUSIC.</p>
+<button class="secondary" onclick="loadPublicTracks()" data-t="refresh">Refresh</button>
 <div id="publicMusicList">
 <p data-t="loadingMusic">Inatafuta nyimbo...</p>
 </div>
@@ -137,42 +143,29 @@ Refresh
 
 <section class="section">
 <h2 data-t="about">Kuhusu ZEGO</h2>
-<p data-t="aboutText">
-ZEGO MUSIC inalenga kuwapa wasanii nafasi ya kusimamia muziki wao na kufikia mashabiki wao.
-</p>
+<p data-t="aboutText">ZEGO MUSIC inalenga kuwapa wasanii nafasi ya kusimamia muziki wao na kufikia mashabiki wao.</p>
 </section>
 
 <section class="section">
 <h2 data-t="services">Huduma Zetu</h2>
 <div class="cards">
-<div class="card">
-<h3>Music Distribution</h3>
-<p data-t="distributionText">Huduma za usambazaji wa muziki zinazoandaliwa.</p>
-</div>
-<div class="card">
-<h3>Artist Dashboard</h3>
-<p data-t="dashboardText">Simamia akaunti yako ya msanii.</p>
-</div>
-<div class="card">
-<h3>Direct To Fan</h3>
-<p data-t="fanText">Huduma za mauzo ya muziki kwa mashabiki zinazoandaliwa.</p>
-</div>
+<div class="card"><h3>Music Distribution</h3><p data-t="distributionText">Huduma za usambazaji wa muziki.</p></div>
+<div class="card"><h3>Artist Dashboard</h3><p data-t="dashboardText">Simamia akaunti yako ya msanii.</p></div>
+<div class="card"><h3>Direct To Fan</h3><p data-t="fanText">Muziki kwa mashabiki.</p></div>
 </div>
 </section>
 
 <section class="section">
 <h2 data-t="packages">Packages</h2>
 <div class="cards">
-<div class="card"><h3>Solo</h3><h2>TSh 25,000</h2><p data-t="annual">Bei ya pendekezo kwa mwaka.</p></div>
-<div class="card"><h3>Label Starter</h3><h2>TSh 100,000</h2><p data-t="annual">Bei ya pendekezo kwa mwaka.</p></div>
-<div class="card"><h3>Label Pro</h3><h2>TSh 180,000</h2><p data-t="annual">Bei ya pendekezo kwa mwaka.</p></div>
-<div class="card"><h3>Enterprise</h3><h2>TSh 300,000</h2><p data-t="annual">Bei ya pendekezo kwa mwaka.</p></div>
+<div class="card"><h3>Solo</h3><h2>TSh 25,000</h2><p data-t="annual">Kwa mwaka.</p></div>
+<div class="card"><h3>Label Starter</h3><h2>TSh 100,000</h2><p data-t="annual">Kwa mwaka.</p></div>
+<div class="card"><h3>Label Pro</h3><h2>TSh 180,000</h2><p data-t="annual">Kwa mwaka.</p></div>
+<div class="card"><h3>Enterprise</h3><h2>TSh 300,000</h2><p data-t="annual">Kwa mwaka.</p></div>
 </div>
-<small data-t="priceNote">Bei hizi ni mapendekezo tu. Malipo bado hayajaunganishwa.</small>
 </section>
 </main>
 
-<!-- AUTH -->
 <section id="authArea" class="container hidden">
 <div class="panel auth">
 <h2 id="authTitle">Ingia</h2>
@@ -213,7 +206,6 @@ ZEGO MUSIC inalenga kuwapa wasanii nafasi ya kusimamia muziki wao na kufikia mas
 </div>
 </section>
 
-<!-- ARTIST DASHBOARD -->
 <section id="dashboard" class="container hidden">
 <h1>ZEGO <span class="green">DASHBOARD</span></h1>
 <p id="welcome"></p>
@@ -231,19 +223,9 @@ ZEGO MUSIC inalenga kuwapa wasanii nafasi ya kusimamia muziki wao na kufikia mas
 <div id="overview" class="tab panel">
 <h2 data-t="overview">Muhtasari</h2>
 <div class="cards">
-<div class="card">
-<small data-t="accountStatus">Hali ya akaunti</small>
-<div class="stat" data-t="active">Active</div>
-</div>
-<div class="card">
-<small data-t="uploadedMusic">Nyimbo zilizopakiwa</small>
-<div class="stat" id="musicCount">0</div>
-</div>
-<div class="card">
-<small>Streams</small>
-<div class="stat">—</div>
-<small data-t="notConnected">Bado hazijaunganishwa.</small>
-</div>
+<div class="card"><small data-t="accountStatus">Hali ya akaunti</small><div class="stat">Active</div></div>
+<div class="card"><small data-t="uploadedMusic">Nyimbo zilizopakiwa</small><div class="stat" id="musicCount">0</div></div>
+<div class="card"><small>Streams</small><div class="stat">—</div><small data-t="notConnected">Bado hazijaunganishwa.</small></div>
 </div>
 </div>
 
@@ -281,10 +263,7 @@ ZEGO MUSIC inalenga kuwapa wasanii nafasi ya kusimamia muziki wao na kufikia mas
 <label data-t="coverImage">Picha ya Cover ya Wimbo</label>
 <input id="coverFile" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
 
-<small data-t="coverRules">
-Format: JPG, JPEG au PNG. Vipimo: 3000 × 3000 pixels. Ukubwa wa juu: 10 MB.
-</small>
-
+<small data-t="coverRules">JPG, JPEG au PNG. Vipimo 3000 × 3000 pixels. Ukubwa wa juu 10 MB.</small>
 <div id="coverPreview"></div>
 <button id="uploadButton" onclick="uploadMusic()" data-t="uploadButton">Pakia Wimbo</button>
 <div id="uploadMessage"></div>
@@ -299,7 +278,7 @@ Format: JPG, JPEG au PNG. Vipimo: 3000 × 3000 pixels. Ukubwa wa juu: 10 MB.
 
 <div id="streams" class="tab panel hidden">
 <h2>Streams</h2>
-<p data-t="streamsNote">Taarifa za streams bado hazijaunganishwa na majukwaa ya muziki.</p>
+<p data-t="streamsNote">Taarifa za streams bado hazijaunganishwa.</p>
 </div>
 
 <div id="earnings" class="tab panel hidden">
@@ -316,6 +295,16 @@ Format: JPG, JPEG au PNG. Vipimo: 3000 × 3000 pixels. Ukubwa wa juu: 10 MB.
 <button class="danger" onclick="logout()" data-t="logout">Toka</button>
 </section>
 
+<div class="player">
+<div class="player-title" id="playerTitle">ZEGO MUSIC PLAYER</div>
+<div class="player-controls">
+<button onclick="playCurrent()" id="playButton">▶ Play</button>
+<button class="secondary" onclick="pauseCurrent()" id="pauseButton">Ⅱ Pause</button>
+<button class="danger" onclick="stopCurrent()" id="stopButton">■ Stop</button>
+</div>
+<div id="playerStatus">Chagua wimbo kusikiliza.</div>
+</div>
+
 <footer>ZEGO MUSIC · Your Music. Your World.</footer>
 
 <script>
@@ -323,16 +312,16 @@ const SUPABASE_URL="https://yxmfcwutteftpcgvyncf.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_oyB-X_eCQSqQ5u-oTkTP7Q_pDoE3M2V";
 const BUCKET_NAME="music-files";
 
-const db=window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_PUBLISHABLE_KEY
-);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 
 let currentUser=null;
 let currentProfile=null;
 let lang="sw";
 let authMode="login";
 let previewObjectUrl=null;
+let currentAudio=new Audio();
+let currentAudioPath=null;
+let currentAudioUrl=null;
 
 const words={
 sw:{
@@ -346,29 +335,26 @@ play:"Cheza",pause:"Simamisha",
 about:"Kuhusu ZEGO",
 aboutText:"ZEGO MUSIC inalenga kuwapa wasanii nafasi ya kusimamia muziki wao na kufikia mashabiki wao.",
 services:"Huduma Zetu",
-distributionText:"Huduma za usambazaji wa muziki zinazoandaliwa.",
+distributionText:"Huduma za usambazaji wa muziki.",
 dashboardText:"Simamia akaunti yako ya msanii.",
-fanText:"Huduma za mauzo ya muziki kwa mashabiki zinazoandaliwa.",
-packages:"Packages",annual:"Bei ya pendekezo kwa mwaka.",
-priceNote:"Bei hizi ni mapendekezo tu. Malipo bado hayajaunganishwa.",
+fanText:"Muziki kwa mashabiki.",
+packages:"Packages",annual:"Kwa mwaka.",
 fullName:"Jina kamili",artistName:"Jina la msanii au label",
 accountType:"Aina ya akaunti",package:"Package",password:"Password",
 forgot:"Umesahau password?",backHome:"Rudi mwanzo",
 overview:"Muhtasari",profile:"Profile",upload:"Pakia Muziki",
 library:"Maktaba",streams:"Streams",earnings:"Mapato",
 withdrawals:"Malipo",accountStatus:"Hali ya akaunti",
-active:"Active",uploadedMusic:"Nyimbo zilizopakiwa",
-notConnected:"Bado hazijaunganishwa.",
+uploadedMusic:"Nyimbo zilizopakiwa",notConnected:"Bado hazijaunganishwa.",
 artistProfile:"Profile ya Msanii",save:"Hifadhi",
 uploadText:"Chagua faili la sauti na uweke jina la wimbo.",
 songTitle:"Jina la wimbo",genre:"Aina ya muziki",
 audioFile:"Faili la sauti",coverImage:"Picha ya Cover ya Wimbo",
 uploadButton:"Pakia Wimbo",privateStorage:"Nyimbo zako zinahifadhiwa kwa faragha.",
-coverRules:"Format: JPG, JPEG au PNG · Vipimo: 3000 × 3000 pixels · Ukubwa wa juu: 10 MB",
+coverRules:"JPG, JPEG au PNG. Vipimo 3000 × 3000 pixels. Ukubwa wa juu 10 MB.",
 coverSize:"Picha ya cover isizidi 10 MB.",
 coverDimensions:"Vipimo vya picha lazima viwe 3000 × 3000 pixels.",
-refresh:"Refresh",
-streamsNote:"Taarifa za streams bado hazijaunganishwa na majukwaa ya muziki.",
+refresh:"Refresh",streamsNote:"Taarifa za streams bado hazijaunganishwa.",
 earningsNote:"Mfumo wa mapato na royalties bado haujaunganishwa.",
 withdrawalsNote:"Huduma ya kutoa fedha bado haijaunganishwa.",
 minimumWithdrawal:"Kiwango cha chini cha ombi la kutoa fedha: TSh 100,000.",
@@ -379,13 +365,17 @@ loginError:"Imeshindikana kuingia.",
 signupSuccess:"Akaunti imetengenezwa. Angalia email yako kuthibitisha akaunti, kisha ingia.",
 fillFields:"Tafadhali jaza sehemu zote.",
 profileSaved:"Profile imehifadhiwa.",
-uploadSuccess:"Wimbo na cover vimepakiwa na kuhifadhiwa.",
+uploadSuccess:"Wimbo na cover vimepakiwa.",
 noSongs:"Bado hujapakia nyimbo.",
 delete:"Futa",confirmDelete:"Una uhakika unataka kufuta wimbo huu?",
 resetSent:"Angalia email yako kwa link ya kubadilisha password.",
 audioOnly:"Tafadhali chagua faili la sauti.",
 imageOnly:"Tafadhali chagua picha ya JPG, JPEG au PNG.",
-publicError:"Imeshindikana kupata nyimbo. Jaribu tena."
+publicError:"Imeshindikana kupata nyimbo.",
+playStatus:"Inacheza sasa",paused:"Wimbo umesimamishwa kwa muda.",
+stopped:"Wimbo umesimamishwa na kurudi mwanzo.",
+chooseSong:"Chagua wimbo kusikiliza.",
+coverError:"Picha haikuweza kupakiwa."
 },
 en:{
 heroText:"A platform for artists and music labels.",
@@ -396,31 +386,27 @@ loadingMusic:"Loading music...",
 noPublicMusic:"There are no published songs yet.",
 play:"Play",pause:"Pause",
 about:"About ZEGO",
-aboutText:"ZEGO MUSIC aims to give artists a place to manage their music and reach their fans.",
-services:"Our Services",
-distributionText:"Music distribution services are being prepared.",
+aboutText:"ZEGO MUSIC gives artists a place to manage their music and reach fans.",
+services:"Our Services",distributionText:"Music distribution services.",
 dashboardText:"Manage your artist account.",
-fanText:"Direct music sales services are being prepared.",
-packages:"Packages",annual:"Proposed annual price.",
-priceNote:"These are proposed prices only. Payments are not connected yet.",
+fanText:"Music for fans.",
+packages:"Packages",annual:"Per year.",
 fullName:"Full Name",artistName:"Artist / Label Name",
 accountType:"Account Type",package:"Package",password:"Password",
 forgot:"Forgot password?",backHome:"Back to Home",
 overview:"Overview",profile:"Profile",upload:"Music Upload",
 library:"Library",streams:"Streams",earnings:"Earnings",
 withdrawals:"Withdrawals",accountStatus:"Account Status",
-active:"Active",uploadedMusic:"Uploaded Music",
-notConnected:"Not connected yet.",
+uploadedMusic:"Uploaded Music",notConnected:"Not connected yet.",
 artistProfile:"Artist Profile",save:"Save",
 uploadText:"Choose an audio file and enter the song title.",
 songTitle:"Song Title",genre:"Music Genre",
 audioFile:"Audio File",coverImage:"Song Cover Image",
 uploadButton:"Upload Song",privateStorage:"Your music is stored privately.",
-coverRules:"Format: JPG, JPEG or PNG · Dimensions: 3000 × 3000 pixels · Maximum size: 10 MB",
+coverRules:"JPG, JPEG or PNG. Dimensions 3000 × 3000 pixels. Maximum 10 MB.",
 coverSize:"Cover image must not exceed 10 MB.",
 coverDimensions:"Cover image must be exactly 3000 × 3000 pixels.",
-refresh:"Refresh",
-streamsNote:"Streaming data is not yet connected to music platforms.",
+refresh:"Refresh",streamsNote:"Streaming data is not yet connected.",
 earningsNote:"The earnings and royalties system is not connected yet.",
 withdrawalsNote:"Withdrawals are not connected yet.",
 minimumWithdrawal:"Minimum withdrawal request: TSh 100,000.",
@@ -437,56 +423,28 @@ delete:"Delete",confirmDelete:"Are you sure you want to delete this song?",
 resetSent:"Check your email for the password reset link.",
 audioOnly:"Please select an audio file.",
 imageOnly:"Please select a JPG, JPEG, or PNG image.",
-publicError:"Could not load music. Please try again."
+publicError:"Could not load music.",
+playStatus:"Now playing",paused:"Playback paused.",
+stopped:"Playback stopped and returned to the beginning.",
+chooseSong:"Choose a song to listen.",
+coverError:"Cover image could not be loaded."
 }
 };
 
-function t(key){
-return words[lang][key]||key;
-}
+function t(key){return words[lang][key]||key;}
 
 function setLanguage(value){
 lang=value;
 document.documentElement.lang=value;
-
 document.querySelectorAll("[data-t]").forEach(el=>{
 const key=el.getAttribute("data-t");
 if(words[lang][key])el.textContent=words[lang][key];
 });
-
 document.getElementById("language").value=value;
-document.getElementById("authTitle").textContent=
-authMode==="signup"?t("create"):t("login");
-
-document.getElementById("authButton").textContent=
-authMode==="signup"?t("create"):t("login");
-
+document.getElementById("authTitle").textContent=authMode==="signup"?t("create"):t("login");
+document.getElementById("authButton").textContent=authMode==="signup"?t("create"):t("login");
 updateSwitchText();
 localStorage.setItem("zego-language",value);
-
-if(!document.getElementById("publicSection").classList.contains("hidden")){
-loadPublicTracks();
-}
-}
-
-function updateSwitchText(){
-const el=document.getElementById("switchText");
-el.innerHTML="";
-
-el.append(document.createTextNode(
-authMode==="signup"?t("switchLogin"):t("switchSignup")+" "
-));
-
-const link=document.createElement("a");
-link.href="#";
-link.textContent=authMode==="signup"?t("login"):t("create");
-
-link.onclick=e=>{
-e.preventDefault();
-showAuth(authMode==="signup"?"login":"signup");
-};
-
-el.appendChild(link);
 }
 
 function showMessage(id,message,error=false){
@@ -514,28 +472,33 @@ document.getElementById("authButton").textContent=mode==="signup"?t("create"):t(
 updateSwitchText();
 }
 
+function updateSwitchText(){
+const el=document.getElementById("switchText");
+el.innerHTML="";
+el.append(document.createTextNode(authMode==="signup"?t("switchLogin")+" ":t("switchSignup")+" "));
+const link=document.createElement("a");
+link.href="#";
+link.textContent=authMode==="signup"?t("login"):t("create");
+link.onclick=e=>{
+e.preventDefault();
+showAuth(authMode==="signup"?"login":"signup");
+};
+el.appendChild(link);
+}
+
 async function submitAuth(){
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 const button=document.getElementById("authButton");
-
-if(!email||!password){
-showMessage("message",t("fillFields"),true);
-return;
-}
-
+if(!email||!password){showMessage("message",t("fillFields"),true);return;}
 button.disabled=true;
 button.textContent=t("wait");
-
 try{
 let result;
-
 if(authMode==="signup"){
 const fullName=document.getElementById("fullName").value.trim();
 const artist=document.getElementById("artistName").value.trim();
-
 if(!fullName||!artist)throw new Error(t("fillFields"));
-
 result=await db.auth.signUp({
 email,password,
 options:{
@@ -548,21 +511,14 @@ selected_package:document.getElementById("packageName").value
 }
 }
 });
-
 if(result.error)throw result.error;
-
-if(result.data.session){
-await enterDashboard(result.data.user);
-}else{
-showMessage("message",t("signupSuccess"));
-}
-
+if(result.data.session)await enterDashboard(result.data.user);
+else showMessage("message",t("signupSuccess"));
 }else{
 result=await db.auth.signInWithPassword({email,password});
 if(result.error)throw result.error;
 await enterDashboard(result.data.user);
 }
-
 }catch(error){
 showMessage("message",error.message||t("loginError"),true);
 }finally{
@@ -573,53 +529,36 @@ button.textContent=authMode==="signup"?t("create"):t("login");
 
 async function forgotPassword(){
 const email=document.getElementById("email").value.trim();
-
-if(!email){
-showMessage("message",t("fillFields"),true);
-return;
-}
-
+if(!email){showMessage("message",t("fillFields"),true);return;}
 const {error}=await db.auth.resetPasswordForEmail(email,{
 redirectTo:window.location.origin+window.location.pathname
 });
-
 if(error)showMessage("message",error.message,true);
 else showMessage("message",t("resetSent"));
 }
 
 async function enterDashboard(user){
 currentUser=user;
-
 let {data:profile,error}=await db.from("artist_profiles")
 .select("*").eq("id",user.id).maybeSingle();
-
 if(error)throw error;
-
 if(!profile){
 const metadata=user.user_metadata||{};
-
 const created=await db.from("artist_profiles").insert({
 id:user.id,
 artist_name:metadata.artist_name||metadata.full_name||"Artist",
 account_type:metadata.account_type||"artist"
 }).select().single();
-
 if(created.error)throw created.error;
 profile=created.data;
 }
-
 currentProfile=profile;
-
 document.getElementById("home").classList.add("hidden");
 document.getElementById("authArea").classList.add("hidden");
 document.getElementById("dashboard").classList.remove("hidden");
-
-document.getElementById("welcome").textContent=
-(lang==="sw"?"Karibu, ":"Welcome, ")+profile.artist_name;
-
+document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+profile.artist_name;
 document.getElementById("profileArtist").value=profile.artist_name;
 document.getElementById("profileType").value=profile.account_type;
-
 openTab("overview",document.querySelector("nav button"));
 await loadLibrary();
 }
@@ -627,108 +566,63 @@ await loadLibrary();
 function openTab(name,button){
 document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
 document.getElementById(name).classList.remove("hidden");
-
 document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));
 if(button)button.classList.add("active");
-
 if(name==="library")loadLibrary();
 }
 
 async function saveProfile(){
 const artist=document.getElementById("profileArtist").value.trim();
-
-if(!artist){
-showMessage("profileMessage",t("fillFields"),true);
-return;
-}
-
+if(!artist){showMessage("profileMessage",t("fillFields"),true);return;}
 const {data,error}=await db.from("artist_profiles")
-.update({artist_name:artist})
-.eq("id",currentUser.id).select().single();
-
-if(error){
-showMessage("profileMessage",error.message,true);
-return;
-}
-
+.update({artist_name:artist}).eq("id",currentUser.id).select().single();
+if(error){showMessage("profileMessage",error.message,true);return;}
 currentProfile=data;
-document.getElementById("welcome").textContent=
-(lang==="sw"?"Karibu, ":"Welcome, ")+artist;
-
+document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+artist;
 showMessage("profileMessage",t("profileSaved"));
 }
 
 function safeName(name){
-return name.normalize("NFKD")
-.replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,80);
+return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,80);
 }
 
 async function validateCover(file){
 if(!file)return {valid:false,message:t("imageOnly")};
-
-const allowedTypes=["image/jpeg","image/png"];
-
-if(!allowedTypes.includes(file.type)){
-return {valid:false,message:t("imageOnly")};
-}
-
-if(file.size>10*1024*1024){
-return {valid:false,message:t("coverSize")};
-}
-
-const objectUrl=URL.createObjectURL(file);
-
+if(!["image/jpeg","image/png"].includes(file.type))return {valid:false,message:t("imageOnly")};
+if(file.size>10*1024*1024)return {valid:false,message:t("coverSize")};
+const url=URL.createObjectURL(file);
 try{
 const dimensions=await new Promise((resolve,reject)=>{
 const image=new Image();
-image.onload=()=>resolve({
-width:image.naturalWidth,
-height:image.naturalHeight
-});
+image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight});
 image.onerror=()=>reject(new Error(t("imageOnly")));
-image.src=objectUrl;
+image.src=url;
 });
-
-if(dimensions.width!==3000||dimensions.height!==3000){
+if(dimensions.width!==3000||dimensions.height!==3000)
 return {valid:false,message:t("coverDimensions")};
-}
-
 return {valid:true};
-
 }catch(error){
 return {valid:false,message:error.message||t("imageOnly")};
-}finally{
-URL.revokeObjectURL(objectUrl);
-}
+}finally{URL.revokeObjectURL(url);}
 }
 
 document.getElementById("coverFile").addEventListener("change",async function(){
 const file=this.files[0];
 const preview=document.getElementById("coverPreview");
 preview.innerHTML="";
-
-if(previewObjectUrl){
-URL.revokeObjectURL(previewObjectUrl);
-previewObjectUrl=null;
-}
-
+if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null;}
 if(!file)return;
-
 const result=await validateCover(file);
-
 if(!result.valid){
 showMessage("uploadMessage",result.message,true);
 this.value="";
 return;
 }
-
 previewObjectUrl=URL.createObjectURL(file);
-
 const img=document.createElement("img");
 img.className="preview";
 img.alt="Cover preview";
 img.src=previewObjectUrl;
-
 preview.appendChild(img);
 showMessage("uploadMessage",lang==="sw"?"Cover iko sawa.":"Cover is valid.");
 });
@@ -739,53 +633,28 @@ const genre=document.getElementById("genre").value;
 const file=document.getElementById("audioFile").files[0];
 const cover=document.getElementById("coverFile").files[0];
 const button=document.getElementById("uploadButton");
-
-if(!title||!file||!cover){
-showMessage("uploadMessage",t("fillFields"),true);
-return;
-}
-
-if(!file.type.startsWith("audio/")){
-showMessage("uploadMessage",t("audioOnly"),true);
-return;
-}
-
-const coverValidation=await validateCover(cover);
-
-if(!coverValidation.valid){
-showMessage("uploadMessage",coverValidation.message,true);
-return;
-}
-
+if(!title||!file||!cover){showMessage("uploadMessage",t("fillFields"),true);return;}
+if(!file.type.startsWith("audio/")){showMessage("uploadMessage",t("audioOnly"),true);return;}
+const validation=await validateCover(cover);
+if(!validation.valid){showMessage("uploadMessage",validation.message,true);return;}
 button.disabled=true;
 button.textContent=t("wait");
-
-let audioPath=null;
-let coverPath=null;
-
+let audioPath=null,coverPath=null;
 try{
 const folder=currentUser.id+"/"+Date.now();
-
 const audioExtension=file.name.includes(".")?file.name.split(".").pop():"audio";
 const imageExtension=cover.name.includes(".")?cover.name.split(".").pop():"jpg";
-
 audioPath=folder+"-"+safeName(title)+"."+safeName(audioExtension);
 coverPath=folder+"-"+safeName(title)+"-cover."+safeName(imageExtension);
 
 const audioResult=await db.storage.from(BUCKET_NAME).upload(audioPath,file,{
-cacheControl:"3600",
-upsert:false,
-contentType:file.type
+cacheControl:"3600",upsert:false,contentType:file.type
 });
-
 if(audioResult.error)throw audioResult.error;
 
 const coverResult=await db.storage.from(BUCKET_NAME).upload(coverPath,cover,{
-cacheControl:"3600",
-upsert:false,
-contentType:cover.type
+cacheControl:"3600",upsert:false,contentType:cover.type
 });
-
 if(coverResult.error){
 await db.storage.from(BUCKET_NAME).remove([audioPath]);
 throw coverResult.error;
@@ -801,26 +670,18 @@ audio_path:audioPath,
 cover_path:coverPath,
 created_at:new Date().toISOString()
 });
-
 if(dbError){
 await db.storage.from(BUCKET_NAME).remove([audioPath,coverPath]);
 throw dbError;
 }
 
 showMessage("uploadMessage",t("uploadSuccess"));
-
 document.getElementById("songTitle").value="";
 document.getElementById("audioFile").value="";
 document.getElementById("coverFile").value="";
 document.getElementById("coverPreview").innerHTML="";
-
-if(previewObjectUrl){
-URL.revokeObjectURL(previewObjectUrl);
-previewObjectUrl=null;
-}
-
+if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null;}
 await loadLibrary();
-
 }catch(error){
 showMessage("uploadMessage",error.message,true);
 }finally{
@@ -829,161 +690,160 @@ button.textContent=t("uploadButton");
 }
 }
 
+/* PLAYER MMOJA KWA NYIMBO ZOTE */
+function setPlayerStatus(message){
+document.getElementById("playerStatus").textContent=message;
+}
+
+async function playTrack(path,title){
+if(!path){alert("Audio path haipo.");return;}
+try{
+if(currentAudioPath!==path){
+currentAudio.pause();
+currentAudio.currentTime=0;
+currentAudio=new Audio();
+currentAudioPath=path;
+currentAudioUrl=null;
+
+const {data,error}=await db.storage.from(BUCKET_NAME)
+.createSignedUrl(path,3600);
+
+if(error)throw error;
+currentAudioUrl=data.signedUrl;
+currentAudio.src=currentAudioUrl;
+currentAudio.preload="auto";
+
+currentAudio.onended=()=>{
+setPlayerStatus(lang==="sw"?"Wimbo umeisha.":"Song finished.");
+};
+currentAudio.onerror=()=>{
+setPlayerStatus(lang==="sw"?"Hitilafu ya kucheza wimbo.":"Playback error.");
+};
+}
+document.getElementById("playerTitle").textContent=title||"ZEGO MUSIC";
+await currentAudio.play();
+setPlayerStatus(t("playStatus")+": "+(title||""));
+}catch(error){
+setPlayerStatus(error.message||"Playback error");
+alert(error.message||"Unable to play this audio.");
+}
+}
+
+function playCurrent(){
+if(!currentAudio.src){
+setPlayerStatus(t("chooseSong"));
+return;
+}
+currentAudio.play().then(()=>{
+setPlayerStatus(t("playStatus"));
+}).catch(error=>{
+setPlayerStatus(error.message);
+});
+}
+
+function pauseCurrent(){
+if(currentAudio.src&&!currentAudio.paused){
+currentAudio.pause();
+setPlayerStatus(t("paused"));
+}
+}
+
+function stopCurrent(){
+currentAudio.pause();
+try{currentAudio.currentTime=0;}catch(e){}
+setPlayerStatus(t("stopped"));
+}
+
 /* ARTIST PRIVATE LIBRARY */
 async function loadLibrary(){
 if(!currentUser)return;
-
 const list=document.getElementById("musicList");
 list.textContent=t("wait");
-
 const {data,error}=await db.from("tracks")
-.select("*")
-.eq("user_id",currentUser.id)
+.select("*").eq("user_id",currentUser.id)
 .order("created_at",{ascending:false});
-
-if(error){
-list.textContent=error.message;
-return;
-}
-
+if(error){list.textContent=error.message;return;}
 const tracks=data||[];
 document.getElementById("musicCount").textContent=tracks.length;
-
-if(tracks.length===0){
-list.textContent=t("noSongs");
-return;
-}
-
+if(!tracks.length){list.textContent=t("noSongs");return;}
 list.innerHTML="";
-
 for(const track of tracks){
 const row=document.createElement("div");
 row.className="track";
-
 if(track.cover_path){
 const img=document.createElement("img");
 img.className="cover";
 img.alt="Song cover";
-
-const coverResult=await db.storage.from(BUCKET_NAME)
-.createSignedUrl(track.cover_path,3600);
-
-if(!coverResult.error){
-img.src=coverResult.data.signedUrl;
-}else{
-img.alt="Cover unavailable";
-}
-
+const result=await db.storage.from(BUCKET_NAME).createSignedUrl(track.cover_path,3600);
+if(!result.error)img.src=result.data.signedUrl;
+else img.alt="Cover unavailable";
 row.appendChild(img);
 }
-
 const details=document.createElement("div");
 details.className="track-info";
-
 const title=document.createElement("strong");
 title.textContent=track.song_title||"Untitled";
-
-const genreText=document.createElement("small");
-genreText.textContent=" · "+(track.genre||"");
-
-details.append(title,genreText);
-
+const genre=document.createElement("small");
+genre.textContent=" · "+(track.genre||"");
+details.append(title,genre);
 const play=document.createElement("button");
-play.textContent=t("play");
-play.onclick=()=>playMusic(track.audio_path);
-
+play.textContent="▶ "+t("play");
+play.onclick=()=>playTrack(track.audio_path,track.song_title);
 const remove=document.createElement("button");
 remove.textContent=t("delete");
 remove.className="danger";
 remove.onclick=()=>deleteMusic(track);
-
 row.append(details,play,remove);
 list.appendChild(row);
 }
 }
 
-async function playMusic(path){
-const {data,error}=await db.storage.from(BUCKET_NAME)
-.createSignedUrl(path,3600);
-
-if(error){
-alert(error.message);
-return;
-}
-
-const audio=new Audio(data.signedUrl);
-audio.play().catch(()=>alert("Unable to play this audio."));
-}
-
-/* PUBLIC MUSIC LIBRARY FOR FANS */
+/* PUBLIC MUSIC FOR FANS */
 async function loadPublicTracks(){
 const list=document.getElementById("publicMusicList");
-
 if(!list)return;
-
 list.textContent=t("loadingMusic");
-
 try{
 const {data,error}=await db.rpc("get_public_tracks");
-
 if(error)throw error;
-
 const tracks=data||[];
-
-if(tracks.length===0){
-list.textContent=t("noPublicMusic");
-return;
-}
-
+if(!tracks.length){list.textContent=t("noPublicMusic");return;}
 list.innerHTML="";
-
 for(const track of tracks){
 const card=document.createElement("div");
 card.className="public-track";
 
-const heading=document.createElement("h3");
-heading.textContent=track.song_title||"Untitled";
-
-const artist=document.createElement("p");
-artist.textContent=track.artist_name||"ZEGO Artist";
-
-const genre=document.createElement("small");
-genre.textContent=track.genre||"";
-
-card.append(heading,artist,genre);
-
+const image=document.createElement("img");
+image.alt="Song cover";
+image.src="";
 if(track.cover_path){
 const coverResult=await db.storage.from(BUCKET_NAME)
 .createSignedUrl(track.cover_path,3600);
-
 if(!coverResult.error){
-const image=document.createElement("img");
 image.src=coverResult.data.signedUrl;
-image.alt="Song cover";
-card.appendChild(image);
-}
-}
-
-const audioResult=await db.storage.from(BUCKET_NAME)
-.createSignedUrl(track.audio_path,3600);
-
-if(audioResult.error){
-const errorText=document.createElement("p");
-errorText.textContent=lang==="sw"
-?"Wimbo hauwezi kufunguliwa kwa sasa."
-:"This song cannot be opened right now.";
-card.appendChild(errorText);
 }else{
-const audio=document.createElement("audio");
-audio.controls=true;
-audio.preload="none";
-audio.src=audioResult.data.signedUrl;
-card.appendChild(audio);
+image.alt="Cover: "+coverResult.error.message;
+}
+}else{
+image.alt="No cover available";
 }
 
+const info=document.createElement("div");
+info.className="public-info";
+const heading=document.createElement("h3");
+heading.textContent=track.song_title||"Untitled";
+const artist=document.createElement("p");
+artist.textContent=track.artist_name||"ZEGO Artist";
+const genre=document.createElement("small");
+genre.textContent=track.genre||"";
+const play=document.createElement("button");
+play.textContent="▶ "+t("play");
+play.onclick=()=>playTrack(track.audio_path,track.song_title+" — "+track.artist_name);
+
+info.append(heading,artist,genre,document.createElement("br"),play);
+card.append(image,info);
 list.appendChild(card);
 }
-
 }catch(error){
 list.textContent=t("publicError")+" "+error.message;
 }
@@ -991,38 +851,21 @@ list.textContent=t("publicError")+" "+error.message;
 
 async function deleteMusic(track){
 if(!confirm(t("confirmDelete")))return;
-
+if(currentAudioPath===track.audio_path)stopCurrent();
 const paths=[track.audio_path];
 if(track.cover_path)paths.push(track.cover_path);
-
 const storageResult=await db.storage.from(BUCKET_NAME).remove(paths);
-
-if(storageResult.error){
-alert(storageResult.error.message);
-return;
-}
-
-const {error}=await db.from("tracks")
-.delete()
-.eq("id",track.id)
-.eq("user_id",currentUser.id);
-
-if(error){
-alert(error.message);
-return;
-}
-
+if(storageResult.error){alert(storageResult.error.message);return;}
+const {error}=await db.from("tracks").delete()
+.eq("id",track.id).eq("user_id",currentUser.id);
+if(error){alert(error.message);return;}
 await loadLibrary();
 }
 
 async function logout(){
+stopCurrent();
 const {error}=await db.auth.signOut();
-
-if(error){
-alert(error.message);
-return;
-}
-
+if(error){alert(error.message);return;}
 currentUser=null;
 currentProfile=null;
 goHome();
@@ -1030,13 +873,10 @@ goHome();
 
 async function restoreSession(){
 const {data,error}=await db.auth.getSession();
-
 if(error)return;
-
 if(data.session){
-try{
-await enterDashboard(data.session.user);
-}catch(e){
+try{await enterDashboard(data.session.user);}
+catch(e){
 showAuth("login");
 showMessage("message",e.message,true);
 }
@@ -1045,10 +885,8 @@ showMessage("message",e.message,true);
 
 const savedLanguage=localStorage.getItem("zego-language");
 setLanguage(savedLanguage==="en"?"en":"sw");
-
 loadPublicTracks();
 restoreSession();
-
 </script>
 </body>
 </html>
