@@ -59,6 +59,8 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 
 .profile-photo-preview{width:112px;height:112px;border-radius:50%;overflow:hidden;background:#17231b;border:2px solid #20d477;margin:10px 0;display:flex;align-items:center;justify-content:center;color:#9aada0}
 .profile-photo-preview img{width:100%;height:100%;object-fit:cover}
+.profile-verification-status{margin:10px 0 14px;font-weight:700;color:#b9c7bd}
+.profile-verification-status .verified-tick{width:20px;height:20px;font-size:13px}
 .artist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin:14px 0}
 .artist-card{background:#111914;border:1px solid #29372d;border-radius:12px;padding:12px;text-align:center}
 .artist-card img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#202a23}
@@ -276,6 +278,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <input id="profilePhotoFile" type="file" accept="image/jpeg,image/png,image/webp">
 <small>Chagua picha ya msanii (JPG, PNG au WEBP, hadi 5MB).</small>
 <button type="button" class="secondary" onclick="uploadArtistProfilePhoto()">Pakia / Badilisha Picha</button>
+<div id="profileVerificationStatus" class="profile-verification-status"></div>
 
 <label data-t="accountType">Aina ya akaunti</label>
 <input id="profileType" disabled>
@@ -451,14 +454,21 @@ if(!profile){const metadata=user.user_metadata||{};const created=await db.from("
 currentProfile=profile;let adminCheck=await db.from("zego_admins").select("user_id").eq("user_id",user.id).maybeSingle();const isAdmin=!adminCheck.error&&!!adminCheck.data;document.getElementById("adminNav").classList.toggle("hidden",!isAdmin);document.getElementById("home").classList.add("hidden");document.getElementById("authArea").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+profile.artist_name;document.getElementById("profileArtist").value=profile.artist_name;document.getElementById("profileType").value=profile.account_type;loadProfilePhotoPreview(profile);const isLabel=String(profile.account_type||"").toLowerCase()==="label";document.getElementById("labelNav").classList.toggle("hidden",!isLabel);document.getElementById("labelUploadArtistWrap").classList.toggle("hidden",!isLabel);openTab("overview",document.querySelector("nav button"));await loadLibrary();await zegoLoadPackage();await refreshNotificationBadge();if(isLabel)await loadLabelArtists()
 }
 function openTab(name,button){
-document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));document.getElementById(name).classList.remove("hidden");document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));if(button)button.classList.add("active");if(name==="library")loadLibrary();if(name==="labelArtists")loadLabelArtists();if(name==="adminPanel")loadAdminDashboard();if(name==="earnings")loadArtistEarnings();if(name==="purchases"){loadMyPurchases();loadMyReleasePurchases()}if(name==="notificationsTab")loadNotifications();
+document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));document.getElementById(name).classList.remove("hidden");document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));if(button)button.classList.add("active");if(name==="library")loadLibrary();if(name==="profile")refreshArtistProfileStatus();if(name==="labelArtists")loadLabelArtists();if(name==="adminPanel")loadAdminDashboard();if(name==="earnings")loadArtistEarnings();if(name==="purchases"){loadMyPurchases();loadMyReleasePurchases()}if(name==="notificationsTab")loadNotifications();
+}
+async function refreshArtistProfileStatus(){
+ if(!currentUser)return;const {data,error}=await db.from("artist_profiles").select("id,artist_name,profile_image_path,is_verified,account_type").eq("id",currentUser.id).maybeSingle();
+ if(error){showMessage("profileMessage","Imeshindikana kusasisha hali ya profile: "+error.message,true);return}
+ if(data){currentProfile={...currentProfile,...data};loadProfilePhotoPreview(currentProfile)}
 }
 async function saveProfile(){const artist=document.getElementById("profileArtist").value.trim();if(!artist){showMessage("profileMessage",t("fillFields"),true);return}const {data,error}=await db.from("artist_profiles").update({artist_name:artist}).eq("id",currentUser.id).select().single();if(error){showMessage("profileMessage",error.message,true);return}currentProfile=data;document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+artist;showMessage("profileMessage",t("profileSaved"))}
 
 function loadProfilePhotoPreview(profile){
  const box=document.getElementById("profilePhotoPreview");if(!box)return;box.innerHTML="";
  if(profile&&profile.profile_image_path){const {data}=db.storage.from("artist-photos").getPublicUrl(profile.profile_image_path);const img=document.createElement("img");img.src=data.publicUrl;img.alt="Artist profile";box.appendChild(img)}
- else box.textContent="Hakuna picha bado";
+ else box.textContent=lang==="en"?"No profile photo yet":"Bado hakuna picha ya profile";
+ const status=document.getElementById("profileVerificationStatus");
+ if(status){status.innerHTML="";const label=document.createElement("span");label.textContent=profile&&profile.is_verified?(lang==="en"?"Verified artist":"Msanii amethibitishwa"):(lang==="en"?"Not verified yet":"Bado hajathibitishwa");status.appendChild(label);if(profile&&profile.is_verified){const tick=document.createElement("span");tick.className="verified-tick";tick.textContent="✓";tick.title="Verified Artist";tick.setAttribute("aria-label","Verified");status.appendChild(tick)}}
 }
 async function uploadArtistProfilePhoto(){
  const file=document.getElementById("profilePhotoFile")?.files?.[0];if(!file){showMessage("profileMessage","Chagua picha kwanza.",true);return}
@@ -496,7 +506,7 @@ artistList.innerHTML="";const {data:verifiedRows,error:verifiedError}=await db.f
 const verified=!!item.is_verified;
 const tick=document.createElement("button");tick.className=verified?"secondary":"";
 tick.textContent=verified?"Ondoa Blue Tick":"Weka Blue Tick";
-tick.onclick=async()=>{if(!confirm((verified?"Ondoa":"Weka")+" Blue Tick kwa "+(item.artist_name||"msanii")+"?"))return;tick.disabled=true;try{const result=await db.rpc("zego_admin_set_artist_verified",{p_artist_id:item.id,p_verified:!verified});if(result.error)throw result.error;if(result.data!==true)throw new Error("Hakuna mabadiliko yaliyofanyika.");await loadAdminDashboard();await loadPublicArtistProfiles()}catch(e){alert("Blue Tick: "+e.message);tick.disabled=false}};
+tick.onclick=async()=>{if(!item.id){alert("ID ya msanii haijapatikana. Refresh Admin kisha jaribu tena.");return}if(!confirm((verified?"Ondoa":"Weka")+" Blue Tick kwa "+(item.artist_name||"msanii")+"?"))return;tick.disabled=true;tick.textContent="Inahifadhi...";try{const result=await db.rpc("zego_admin_set_artist_verified",{p_artist_id:item.id,p_verified:!verified});if(result.error)throw result.error;if(result.data!==true)throw new Error("Hakuna mabadiliko yaliyofanyika. Hakikisha akaunti ni msanii.");showMessage("adminNotice",verified?"Blue Tick imeondolewa.":"Blue Tick imewekwa.");await loadAdminDashboard();await loadPublicArtistProfiles()}catch(e){alert("Blue Tick haikubadilika: "+(e.message||e));tick.disabled=false;tick.textContent=verified?"Ondoa Blue Tick":"Weka Blue Tick"}};
 row.appendChild(tick);artistList.appendChild(row)});if(!(accounts.data||[]).length)artistList.textContent=t("adminNoArtists");await loadAdminPurchases();await loadAdminReleasePurchases();await loadAdminRevenueSummary()
 }catch(e){notice.textContent=t("adminError")+": "+e.message;notice.className="notice error"}
 }
