@@ -637,7 +637,7 @@ async function recordPublicPreview(trackId){
 }
 function addPreviewCount(info,trackId,stats){
  const count=document.createElement("small");
- count.className="preview-count";
+ count.className="preview-count";count.dataset.previewTrack=String(trackId);
  count.textContent=(lang==="en"?"Preview plays: ":"Preview zilizoanzishwa: ")+(stats.get(String(trackId))||0).toLocaleString();
  count.style.display="block";count.style.color="#a9b6ad";count.style.marginTop="5px";
  info.appendChild(count);
