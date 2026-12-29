@@ -103,6 +103,11 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <div id="zegoSearchStatus" class="muted">Tafuta wasanii na muziki wote wa ZEGO.</div>
 </div>
 <h3>Wasanii wa ZEGO / ZEGO Artists</h3>
+<div class="panel" id="zegoFeaturedPanel" style="margin:16px 0">
+ <h3 class="green">⭐ Featured by ZEGO</h3>
+ <p>Nyimbo zilizochaguliwa na ZEGO.</p>
+ <div id="zegoFeaturedSongs"><small>Inapakia Featured...</small></div>
+</div>
 <div class="panel" id="zegoPopularPanel" style="margin:16px 0">
  <h3 class="green">🔥 Nyimbo Maarufu / Popular Songs</h3>
  <p>Inapangwa kwa idadi halisi ya preview zilizoanzishwa.</p>
@@ -241,6 +246,9 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <h3>Music Approval / Uhakiki wa Nyimbo</h3>
 <p>Nyimbo mpya zitaonekana hapa mpaka Admin azikubali. / New uploads wait here for Admin approval.</p>
 <div id="adminPendingTracks"><p>Bonyeza Refresh Dashboard kuona nyimbo zinazosubiri.</p></div>
+<h3>⭐ Featured by ZEGO — Chagua Nyimbo</h3>
+<p>Chagua wimbo uliochapishwa uonekane kwenye sehemu ya Featured kwa mashabiki.</p>
+<div id="adminFeaturedTracks"><small>Bonyeza Refresh Dashboard.</small></div>
 <h3 data-t="adminArtistTitle">Registered artists and labels</h3>
 <div id="adminArtistList"><p>Load dashboard to see accounts.</p></div>
 <hr>
@@ -504,11 +512,11 @@ async function removeLabelArtist(id,name){if(!confirm("Una uhakika unataka kumuo
 async function loadAdminDashboard(){
 const notice=document.getElementById("adminNotice"),pendingList=document.getElementById("adminPendingList"),artistList=document.getElementById("adminArtistList");notice.textContent=lang==="en"?"Checking administrator access...":"Inakagua ruhusa ya Admin...";const {data:role,error:roleError}=await db.from("zego_admins").select("user_id").eq("user_id",currentUser.id).maybeSingle();if(roleError||!role){notice.textContent=t("adminOnly");notice.className="notice error";document.getElementById("adminNav").classList.add("hidden");return}notice.textContent=lang==="en"?"Administrator access verified.":"Ruhusa ya Admin imethibitishwa.";notice.className="notice";
 try{
-const [stats,pending,accounts,pendingTracks]=await Promise.all([db.rpc("zego_admin_overview"),db.rpc("zego_admin_pending_packages"),db.rpc("zego_admin_accounts"),db.rpc("zego_admin_pending_tracks")]);if(stats.error)throw stats.error;if(pending.error)throw pending.error;if(accounts.error)throw accounts.error;if(pendingTracks.error)throw pendingTracks.error;const s=stats.data||{};document.getElementById("adminArtistCount").textContent=s.artists??0;document.getElementById("adminLabelCount").textContent=s.labels??0;document.getElementById("adminTrackCount").textContent=s.tracks??0;document.getElementById("adminPendingCount").textContent=s.pending??0;pendingList.innerHTML="";
+const [stats,pending,accounts,pendingTracks,publicTracks,featuredIds]=await Promise.all([db.rpc("zego_admin_overview"),db.rpc("zego_admin_pending_packages"),db.rpc("zego_admin_accounts"),db.rpc("zego_admin_pending_tracks"),db.rpc("get_public_tracks_v2"),db.rpc("zego_public_featured_track_ids")]);if(stats.error)throw stats.error;if(pending.error)throw pending.error;if(accounts.error)throw accounts.error;if(pendingTracks.error)throw pendingTracks.error;if(publicTracks.error)throw publicTracks.error;if(featuredIds.error)throw featuredIds.error;const s=stats.data||{};document.getElementById("adminArtistCount").textContent=s.artists??0;document.getElementById("adminLabelCount").textContent=s.labels??0;document.getElementById("adminTrackCount").textContent=s.tracks??0;document.getElementById("adminPendingCount").textContent=s.pending??0;pendingList.innerHTML="";
 (pending.data||[]).forEach(item=>{const row=document.createElement("div");row.className="track";const info=document.createElement("div");info.className="track-info";const title=document.createElement("strong");title.textContent=(item.artist_name||item.email||item.user_id)+" — "+item.package_code;const details=document.createElement("small");details.textContent="TSh "+Number(item.amount_tsh||0).toLocaleString()+" · "+(item.payment_reference||"No reference");info.append(title,document.createElement("br"),details);const approve=document.createElement("button");approve.textContent=t("adminApprove");approve.onclick=()=>reviewAdminPackage(item.id,"approve");const reject=document.createElement("button");reject.className="danger";reject.textContent=t("adminReject");reject.onclick=()=>reviewAdminPackage(item.id,"reject");row.append(info,approve,reject);pendingList.appendChild(row)});if(!(pending.data||[]).length)pendingList.textContent=t("adminNoPending");
 const trackList=document.getElementById("adminPendingTracks");trackList.innerHTML="";const waitingTracks=pendingTracks.data||[];if(!waitingTracks.length)trackList.textContent=lang==="en"?"No music is waiting for approval.":"Hakuna nyimbo zinazosubiri kuidhinishwa.";
 for(const track of waitingTracks){const row=document.createElement("div");row.className="track";if(track.cover_path){const cover=document.createElement("img");cover.className="cover";cover.alt="Cover";const signed=await db.storage.from(BUCKET_NAME).createSignedUrl(track.cover_path,3600);if(!signed.error)cover.src=signed.data.signedUrl;row.appendChild(cover)}const info=document.createElement("div");info.className="track-info";const title=document.createElement("strong");title.textContent=(track.song_title||"Untitled")+" — "+(track.artist_name||"Artist");const details=document.createElement("small");details.textContent=(track.genre||"")+" · "+(track.status||"pending");info.append(title,document.createElement("br"),details);const previewButton=document.createElement("button");previewButton.className="secondary";previewButton.textContent=lang==="en"?"Play preview":"Sikiliza preview";previewButton.disabled=!track.preview_path;previewButton.onclick=()=>playTrack(track.preview_path,(track.song_title||"")+" — Preview");const approve=document.createElement("button");approve.textContent=lang==="en"?"Approve":"Idhinisha";approve.onclick=()=>reviewAdminTrack(track.id,"approve");const reject=document.createElement("button");reject.className="danger";reject.textContent=lang==="en"?"Reject":"Kataa";reject.onclick=()=>reviewAdminTrack(track.id,"reject");row.append(info,previewButton,approve,reject);trackList.appendChild(row)}
-artistList.innerHTML="";const {data:verifiedRows,error:verifiedError}=await db.from("artist_profiles").select("id,is_verified");if(verifiedError)throw verifiedError;const verifiedMap=new Map((verifiedRows||[]).map(x=>[x.id,!!x.is_verified]));(accounts.data||[]).forEach(item=>{item.is_verified=verifiedMap.get(item.id)||false;const row=document.createElement("div");row.className="track";const info=document.createElement("div");info.className="track-info";const title=document.createElement("strong");title.textContent=item.artist_name||"Artist";const details=document.createElement("small");details.textContent=(item.account_type||"artist")+" · "+(item.email||item.id);info.append(title,document.createElement("br"),details);row.append(info);
+const featuredBox=document.getElementById("adminFeaturedTracks");featuredBox.innerHTML="";const featuredSet=new Set((featuredIds.data||[]).map(x=>String(x)));const selectable=(publicTracks.data||[]).filter(x=>!x.release_id);if(!selectable.length){featuredBox.textContent="Hakuna nyimbo zilizochapishwa za kuchagua."; }else{selectable.forEach(track=>{const row=document.createElement("div");row.className="track";const info=document.createElement("div");info.className="track-info";const title=document.createElement("strong");title.textContent=(track.song_title||"Untitled")+" — "+(track.artist_name||"ZEGO Artist");const state=document.createElement("small");const active=featuredSet.has(String(track.id));state.textContent=active?"⭐ Featured kwa sasa":"Haijawekwa Featured";info.append(title,document.createElement("br"),state);const toggle=document.createElement("button");toggle.className=active?"secondary":"";toggle.textContent=active?"Ondoa Featured":"Weka Featured";toggle.onclick=async()=>{toggle.disabled=true;try{const result=await db.rpc("zego_admin_set_track_featured",{p_track_id:track.id,p_featured:!active});if(result.error)throw result.error;if(result.data!==true)throw new Error("Hakuna mabadiliko yaliyofanyika.");await loadAdminDashboard();await loadFeaturedSongs()}catch(e){alert("Featured haikubadilika: "+e.message);toggle.disabled=false}};row.append(info,toggle);featuredBox.appendChild(row)})}artistList.innerHTML="";const {data:verifiedRows,error:verifiedError}=await db.from("artist_profiles").select("id,is_verified");if(verifiedError)throw verifiedError;const verifiedMap=new Map((verifiedRows||[]).map(x=>[x.id,!!x.is_verified]));(accounts.data||[]).forEach(item=>{item.is_verified=verifiedMap.get(item.id)||false;const row=document.createElement("div");row.className="track";const info=document.createElement("div");info.className="track-info";const title=document.createElement("strong");title.textContent=item.artist_name||"Artist";const details=document.createElement("small");details.textContent=(item.account_type||"artist")+" · "+(item.email||item.id);info.append(title,document.createElement("br"),details);row.append(info);
 const verified=!!item.is_verified;
 const tick=document.createElement("button");tick.className=verified?"secondary":"";
 tick.textContent=verified?"Ondoa Blue Tick":"Weka Blue Tick";
@@ -652,6 +660,27 @@ async function playPublicPreview(track){
   if(node){const {data}=await db.rpc("zego_public_track_preview_stats");if(data){const item=data.find(x=>String(x.track_id)===String(track.id));node.textContent=(lang==="en"?"Preview plays: ":"Preview zilizoanzishwa: ")+Number(item?.preview_count||0).toLocaleString()}}
  }
 }
+async function loadFeaturedSongs(){
+ const box=document.getElementById("zegoFeaturedSongs");if(!box)return;
+ try{
+  const [{data:tracks,error:trackError},{data:ids,error:idsError}]=await Promise.all([db.rpc("get_public_tracks_v2"),db.rpc("zego_public_featured_track_ids")]);
+  if(trackError)throw trackError;if(idsError)throw idsError;
+  const chosen=new Set((ids||[]).map(x=>String(x)));
+  const featured=(tracks||[]).filter(x=>!x.release_id&&chosen.has(String(x.id)));
+  box.innerHTML="";
+  if(!featured.length){box.textContent=lang==="en"?"No featured songs at the moment.":"Bado hakuna nyimbo zilizowekwa Featured.";return}
+  for(const track of featured){
+   const row=document.createElement("div");row.className="track";
+   if(track.cover_path){const cover=document.createElement("img");cover.className="cover";cover.alt="Song cover";const signed=await db.storage.from(BUCKET_NAME).createSignedUrl(track.cover_path,3600);if(!signed.error)cover.src=signed.data.signedUrl;row.appendChild(cover)}
+   const info=document.createElement("div");info.className="track-info";
+   const title=document.createElement("strong");title.textContent="⭐ "+(track.song_title||"Untitled")+" — "+(track.artist_name||"ZEGO Artist");
+   const genre=document.createElement("small");genre.textContent=track.genre||"";
+   const play=document.createElement("button");play.textContent="▶ PREVIEW";play.disabled=!track.preview_path;play.onclick=()=>playPublicPreview(track);
+   info.append(title,document.createElement("br"),genre);row.append(info,play);box.appendChild(row);
+  }
+ }catch(e){box.textContent=(lang==="en"?"Featured songs unavailable: ":"Featured hazijapatikana: ")+e.message}
+}
+
 async function loadPopularSongs(){
  const box=document.getElementById("zegoPopularSongs");if(!box)return;
  try{
@@ -787,6 +816,7 @@ const share=document.createElement("button");share.className="secondary";share.t
 const links=document.createElement("div");links.className="platform-links";[["Boomplay",track.boomplay_url],["Spotify",track.spotify_url],["Apple Music",track.apple_music_url],["YouTube Music",track.youtube_music_url]].forEach(([name,url])=>{if(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=name;links.appendChild(a)}});
 info.append(heading,artist,genre,freeLabel,play,missing,price,buy,share,links);addPreviewCount(info,track.id,previewStats);addDownloadCount(info,track.id,downloadStats);card.append(image,info);list.appendChild(card)
 }
+await loadFeaturedSongs();
 await loadPopularSongs();
 searchZego(document.getElementById("zegoSearchInput")?.value||"");
 }catch(error){list.textContent=t("publicError")+" "+error.message;searchZego(document.getElementById("zegoSearchInput")?.value||"")}
