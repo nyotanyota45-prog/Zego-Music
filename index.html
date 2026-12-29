@@ -193,6 +193,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <div class="cards">
 <div class="card"><small data-t="accountStatus">Hali ya akaunti</small><div class="stat">Active</div></div>
 <div class="card"><small data-t="uploadedMusic">Nyimbo zilizopakiwa</small><div class="stat" id="musicCount">0</div></div>
+<div class="card"><small>Jumla ya Downloads</small><div class="stat" id="artistDashboardDownloads">0</div><small>Downloads za nyimbo zako</small></div>
 <div class="card"><small>Streams</small><div class="stat">—</div><small data-t="notConnected">Bado hazijaunganishwa.</small></div>
 </div>
 </div>
@@ -456,7 +457,7 @@ try{const {error}=await db.auth.updateUser({password});if(error)throw error;pass
 async function enterDashboard(user){
 currentUser=user;let {data:profile,error}=await db.from("artist_profiles").select("*").eq("id",user.id).maybeSingle();if(error)throw error;
 if(!profile){const metadata=user.user_metadata||{};const created=await db.from("artist_profiles").insert({id:user.id,artist_name:metadata.artist_name||metadata.full_name||"Artist",account_type:metadata.account_type||"artist"}).select().single();if(created.error)throw created.error;profile=created.data}
-currentProfile=profile;let adminCheck=await db.from("zego_admins").select("user_id").eq("user_id",user.id).maybeSingle();const isAdmin=!adminCheck.error&&!!adminCheck.data;document.getElementById("adminNav").classList.toggle("hidden",!isAdmin);document.getElementById("home").classList.add("hidden");document.getElementById("authArea").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+profile.artist_name;document.getElementById("profileArtist").value=profile.artist_name;document.getElementById("profileType").value=profile.account_type;loadProfilePhotoPreview(profile);const isLabel=String(profile.account_type||"").toLowerCase()==="label";document.getElementById("labelNav").classList.toggle("hidden",!isLabel);document.getElementById("labelUploadArtistWrap").classList.toggle("hidden",!isLabel);openTab("overview",document.querySelector("nav button"));await loadLibrary();await zegoLoadPackage();await refreshNotificationBadge();if(isLabel)await loadLabelArtists()
+currentProfile=profile;let adminCheck=await db.from("zego_admins").select("user_id").eq("user_id",user.id).maybeSingle();const isAdmin=!adminCheck.error&&!!adminCheck.data;document.getElementById("adminNav").classList.toggle("hidden",!isAdmin);document.getElementById("home").classList.add("hidden");document.getElementById("authArea").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+profile.artist_name;document.getElementById("profileArtist").value=profile.artist_name;document.getElementById("profileType").value=profile.account_type;loadProfilePhotoPreview(profile);const isLabel=String(profile.account_type||"").toLowerCase()==="label";document.getElementById("labelNav").classList.toggle("hidden",!isLabel);document.getElementById("labelUploadArtistWrap").classList.toggle("hidden",!isLabel);openTab("overview",document.querySelector("nav button"));await loadLibrary();await loadArtistDownloadSummary();await zegoLoadPackage();await refreshNotificationBadge();if(isLabel)await loadLabelArtists()
 }
 function openTab(name,button){
 document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));document.getElementById(name).classList.remove("hidden");document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));if(button)button.classList.add("active");if(name==="library")loadLibrary();if(name==="profile")refreshArtistProfileStatus();if(name==="labelArtists")loadLabelArtists();if(name==="adminPanel")loadAdminDashboard();if(name==="earnings")loadArtistEarnings();if(name==="purchases"){loadMyPurchases();loadMyReleasePurchases()}if(name==="notificationsTab")loadNotifications();
@@ -669,6 +670,26 @@ async function loadPopularSongs(){
    info.append(title,document.createElement("br"),count);row.append(info,play);box.appendChild(row);
   });
  }catch(e){box.textContent=(lang==="en"?"Popular songs unavailable: ":"Nyimbo maarufu hazijapatikana: ")+e.message}
+}
+
+async function loadArtistDownloadSummary(){
+ const node=document.getElementById("artistDashboardDownloads");
+ if(!node||!currentUser)return;
+ node.textContent="…";
+ try{
+  const [{data:tracks,error:tracksError},{data:stats,error:statsError}]=await Promise.all([
+   db.from("tracks").select("id").eq("user_id",currentUser.id),
+   db.rpc("zego_public_track_download_stats")
+  ]);
+  if(tracksError)throw tracksError;
+  if(statsError)throw statsError;
+  const counts=new Map((stats||[]).map(x=>[String(x.track_id),Number(x.download_count||0)]));
+  node.textContent=(tracks||[]).reduce((sum,track)=>sum+(counts.get(String(track.id))||0),0).toLocaleString();
+ }catch(error){
+  node.textContent="—";
+  node.title="Downloads hazijapatikana: "+(error.message||error);
+  console.warn("Artist download summary:",error.message||error);
+ }
 }
 
 async function getPublicDownloadStats(){
