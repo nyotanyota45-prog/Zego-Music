@@ -103,6 +103,11 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <div id="zegoSearchStatus" class="muted">Tafuta wasanii na muziki wote wa ZEGO.</div>
 </div>
 <h3>Wasanii wa ZEGO / ZEGO Artists</h3>
+<div class="panel" id="zegoPopularPanel" style="margin:16px 0">
+ <h3 class="green">🔥 Nyimbo Maarufu / Popular Songs</h3>
+ <p>Inapangwa kwa idadi halisi ya preview zilizoanzishwa.</p>
+ <div id="zegoPopularSongs"><small>Inapakia takwimu...</small></div>
+</div>
 <div id="publicArtistProfiles" class="artist-grid"></div>
 <div id="publicArtistDetail" class="artist-detail hidden"></div>
 
@@ -620,6 +625,52 @@ async function loadPublicArtistProfiles(){
   });
  }catch(e){box.textContent="Wasifu wa wasanii haujapatikana: "+e.message}
 }
+async function getPublicPreviewStats(){
+ const {data,error}=await db.rpc("zego_public_track_preview_stats");
+ if(error)throw error;
+ return new Map((data||[]).map(x=>[String(x.track_id),Number(x.preview_count||0)]));
+}
+async function recordPublicPreview(trackId){
+ if(!trackId)return;
+ const {error}=await db.rpc("zego_record_track_preview",{p_track_id:trackId});
+ if(error)console.warn("Preview analytics:",error.message);
+}
+function addPreviewCount(info,trackId,stats){
+ const count=document.createElement("small");
+ count.className="preview-count";
+ count.textContent=(lang==="en"?"Preview plays: ":"Preview zilizoanzishwa: ")+(stats.get(String(trackId))||0).toLocaleString();
+ count.style.display="block";count.style.color="#a9b6ad";count.style.marginTop="5px";
+ info.appendChild(count);
+}
+async function playPublicPreview(track){
+ if(!track||!track.preview_path)return;
+ await playTrack(track.preview_path,(track.song_title||"")+" — Preview");
+ if(currentAudio&&!currentAudio.paused){
+  await recordPublicPreview(track.id);
+  const node=document.querySelector('[data-preview-track="'+String(track.id)+'"]');
+  if(node){const {data}=await db.rpc("zego_public_track_preview_stats");if(data){const item=data.find(x=>String(x.track_id)===String(track.id));node.textContent=(lang==="en"?"Preview plays: ":"Preview zilizoanzishwa: ")+Number(item?.preview_count||0).toLocaleString()}}
+ }
+}
+async function loadPopularSongs(){
+ const box=document.getElementById("zegoPopularSongs");if(!box)return;
+ try{
+  const [{data:tracks,error:trackError},{data:stats,error:statsError}]=await Promise.all([db.rpc("get_public_tracks_v2"),db.rpc("zego_public_track_preview_stats")]);
+  if(trackError)throw trackError;if(statsError)throw statsError;
+  const counts=new Map((stats||[]).map(x=>[String(x.track_id),Number(x.preview_count||0)]));
+  const ranked=(tracks||[]).filter(x=>!x.release_id).map(x=>({...x,preview_count:counts.get(String(x.id))||0})).sort((a,b)=>b.preview_count-a.preview_count).filter(x=>x.preview_count>0).slice(0,10);
+  box.innerHTML="";
+  if(!ranked.length){box.textContent=lang==="en"?"No preview activity yet.":"Bado hakuna preview zilizoanzishwa.";return}
+  ranked.forEach((track,index)=>{
+   const row=document.createElement("div");row.className="track";
+   const info=document.createElement("div");info.className="track-info";
+   const title=document.createElement("strong");title.textContent=(index+1)+". "+(track.song_title||"Untitled")+" — "+(track.artist_name||"ZEGO Artist");
+   const count=document.createElement("small");count.textContent=(lang==="en"?"Preview plays: ":"Preview zilizoanzishwa: ")+track.preview_count.toLocaleString();
+   const play=document.createElement("button");play.textContent="▶ PREVIEW";play.disabled=!track.preview_path;play.onclick=()=>playPublicPreview(track);
+   info.append(title,document.createElement("br"),count);row.append(info,play);box.appendChild(row);
+  });
+ }catch(e){box.textContent=(lang==="en"?"Popular songs unavailable: ":"Nyimbo maarufu hazijapatikana: ")+e.message}
+}
+
 async function getPublicDownloadStats(){
  const {data,error}=await db.rpc("zego_public_track_download_stats");
  if(error)throw error;
@@ -646,10 +697,15 @@ async function openArtistProfile(artistId,artistName,imagePath,isVerified){
  if(isVerified){const tick=document.createElement("span");tick.className="verified-tick";tick.textContent="✓";tick.title="Verified Artist";title.appendChild(tick)}
  head.append(img,title);detail.appendChild(head);
  const sub=document.createElement("p");sub.textContent=lang==="en"?"Music released by this artist":"Kazi za muziki zilizowekwa na msanii huyu";detail.appendChild(sub);
+  const artistTotal=document.createElement("p");
+  const totalDownloads=tracksResult.data.filter(t=>same(t.artist_name)).reduce((sum,t)=>sum+(downloadStats.get(String(t.id))||0),0);
+  artistTotal.className="notice";
+  artistTotal.textContent=(lang==="en"?"Total artist downloads: ":"Jumla ya downloads za msanii: ")+totalDownloads.toLocaleString();
+  detail.appendChild(artistTotal);
  const songsTitle=document.createElement("h3");songsTitle.textContent=lang==="en"?"Songs":"Nyimbo";detail.appendChild(songsTitle);
  const releasesTitle=document.createElement("h3");releasesTitle.textContent=lang==="en"?"EPs & Albums":"EP na Albums";
  try{
-  const [tracksResult,releasesResult,downloadStats]=await Promise.all([db.rpc("get_public_tracks_v2"),db.rpc("zego_public_releases"),getPublicDownloadStats()]);
+  const [tracksResult,releasesResult,downloadStats,previewStats]=await Promise.all([db.rpc("get_public_tracks_v2"),db.rpc("zego_public_releases"),getPublicDownloadStats(),getPublicPreviewStats()]);
   if(tracksResult.error)throw tracksResult.error;if(releasesResult.error)throw releasesResult.error;
   const same=n=>String(n||"").trim().toLocaleLowerCase()===String(artistName||"").trim().toLocaleLowerCase();
   const tracks=(tracksResult.data||[]).filter(t=>same(t.artist_name)&&!t.release_id);
@@ -660,10 +716,10 @@ async function openArtistProfile(artistId,artistName,imagePath,isVerified){
    const cover=document.createElement("img");cover.alt="Song cover";if(track.cover_path){const signed=await db.storage.from(BUCKET_NAME).createSignedUrl(track.cover_path,3600);if(!signed.error)cover.src=signed.data.signedUrl}
    const info=document.createElement("div");info.className="public-info";const h=document.createElement("h3");h.textContent=track.song_title||"Untitled";
    const genre=document.createElement("small");genre.textContent=track.genre||"";
-   const play=document.createElement("button");play.textContent="▶ PREVIEW";play.disabled=!track.preview_path;play.onclick=()=>playTrack(track.preview_path,(track.song_title||"")+" — Preview");
+   const play=document.createElement("button");play.textContent="▶ PREVIEW";play.disabled=!track.preview_path;play.onclick=()=>playPublicPreview(track);
    const price=document.createElement("p");price.className="full-price";price.textContent=(lang==="en"?"FULL SONG: TSh ":"WIMBO MZIMA: TSh ")+Number(track.price_tsh||0).toLocaleString();
    const buy=document.createElement("button");buy.className="secondary";buy.textContent=lang==="en"?"BUY FULL SONG":"NUNUA WIMBO MZIMA";buy.disabled=Number(track.price_tsh||0)<=0;buy.onclick=()=>startTrackPurchase(track);
-   info.append(h,genre,play,price,buy);addDownloadCount(info,track.id,downloadStats);row.append(cover,info);detail.appendChild(row);
+   info.append(h,genre,play,price,buy);addPreviewCount(info,track.id,previewStats);addDownloadCount(info,track.id,downloadStats);row.append(cover,info);detail.appendChild(row);
   }
   detail.appendChild(releasesTitle);
   if(!releases.length){const empty=document.createElement("p");empty.className="artist-detail-empty";empty.textContent=lang==="en"?"No EPs or albums published yet.":"Bado hakuna EP au Album zilizochapishwa.";detail.appendChild(empty)}
@@ -695,7 +751,7 @@ await loadPublicArtistProfiles();
 const list=document.getElementById("publicMusicList");if(!list)return;list.textContent=t("loadingMusic");
 try{
 const {data:releaseData,error:releaseError}=await db.rpc("zego_public_releases");if(releaseError)throw releaseError;
-const {data,error}=await db.rpc("get_public_tracks_v2");if(error)throw error;const tracks=data||[];const downloadStats=await getPublicDownloadStats();const bundleTrackIds=new Set((releaseData||[]).flatMap(r=>(r.tracks||[]).map(x=>x.track_id)));list.innerHTML="";
+const {data,error}=await db.rpc("get_public_tracks_v2");if(error)throw error;const tracks=data||[];const [downloadStats,previewStats]=await Promise.all([getPublicDownloadStats(),getPublicPreviewStats()]);const bundleTrackIds=new Set((releaseData||[]).flatMap(r=>(r.tracks||[]).map(x=>x.track_id)));list.innerHTML="";
 for(const release of (releaseData||[])){
  const card=document.createElement("div");card.className="public-track";const image=document.createElement("img");image.alt="Release cover";if(release.cover_path){const cover=await db.storage.from(BUCKET_NAME).createSignedUrl(release.cover_path,3600);if(!cover.error)image.src=cover.data.signedUrl}
  const info=document.createElement("div");info.className="public-info";const heading=document.createElement("h3");heading.textContent=(release.release_type==="ep"?"EP: ":"ALBUM: ")+(release.release_title||"Release");const artist=document.createElement("p");const artistLink=document.createElement("button");artistLink.className="public-artist-link";artistLink.textContent=release.artist_name||"ZEGO Artist";artistLink.onclick=()=>{const a=publicArtistCache.find(x=>String(x.artist_name||"").toLowerCase()===String(release.artist_name||"").toLowerCase());if(a)openArtistProfile(a.id,a.artist_name,a.profile_image_path,a.is_verified)};artist.appendChild(artistLink);const trackNames=document.createElement("p");trackNames.textContent=(release.tracks||[]).map((x,i)=>(x.track_number||i+1)+". "+x.song_title).join(" · ");const price=document.createElement("p");price.className="full-price";price.textContent=(lang==="sw"?"BEI YA RELEASE NZIMA: TSh ":"FULL RELEASE PRICE: TSh ")+Number(release.price_tsh||0).toLocaleString();const buy=document.createElement("button");buy.className="secondary";buy.textContent=lang==="sw"?"NUNUA EP / ALBUM NZIMA":"BUY FULL EP / ALBUM";buy.disabled=Number(release.price_tsh||0)<=0;buy.onclick=()=>startReleasePurchase(release);info.append(heading,artist,trackNames,price,buy);card.append(image,info);list.appendChild(card);
@@ -704,13 +760,14 @@ if(!tracks.length && !(releaseData||[]).length){list.textContent=t("noPublicMusi
 for(const track of tracks){
  if(track.release_id||bundleTrackIds.has(track.id))continue;
 const card=document.createElement("div");card.className="public-track";const image=document.createElement("img");image.alt="Song cover";if(track.cover_path){const result=await db.storage.from(BUCKET_NAME).createSignedUrl(track.cover_path,3600);if(!result.error)image.src=result.data.signedUrl}
-const info=document.createElement("div");info.className="public-info";const heading=document.createElement("h3");heading.textContent=track.song_title||"Untitled";const artist=document.createElement("p");const artistLink=document.createElement("button");artistLink.className="public-artist-link";artistLink.textContent=track.artist_name||"ZEGO Artist";artistLink.onclick=()=>{const a=publicArtistCache.find(x=>String(x.artist_name||"").toLowerCase()===String(track.artist_name||"").toLowerCase());if(a)openArtistProfile(a.id,a.artist_name,a.profile_image_path,a.is_verified)};artist.appendChild(artistLink);const genre=document.createElement("small");genre.textContent=track.genre||"";const freeLabel=document.createElement("strong");freeLabel.className="preview-label";freeLabel.textContent=lang==="sw"?"SIKILIZA BURE — PREVIEW":"LISTEN FREE — PREVIEW";const play=document.createElement("button");play.textContent="▶ PREVIEW";play.disabled=!track.preview_path;play.onclick=()=>playTrack(track.preview_path,(track.song_title||"")+" — Preview");const missing=document.createElement("small");missing.textContent=track.preview_path?"":t("previewMissing");const price=document.createElement("p");price.className="full-price";price.textContent=(lang==="sw"?"WIMBO MZIMA: TSh ":"FULL SONG: TSh ")+Number(track.price_tsh||0).toLocaleString();
+const info=document.createElement("div");info.className="public-info";const heading=document.createElement("h3");heading.textContent=track.song_title||"Untitled";const artist=document.createElement("p");const artistLink=document.createElement("button");artistLink.className="public-artist-link";artistLink.textContent=track.artist_name||"ZEGO Artist";artistLink.onclick=()=>{const a=publicArtistCache.find(x=>String(x.artist_name||"").toLowerCase()===String(track.artist_name||"").toLowerCase());if(a)openArtistProfile(a.id,a.artist_name,a.profile_image_path,a.is_verified)};artist.appendChild(artistLink);const genre=document.createElement("small");genre.textContent=track.genre||"";const freeLabel=document.createElement("strong");freeLabel.className="preview-label";freeLabel.textContent=lang==="sw"?"SIKILIZA BURE — PREVIEW":"LISTEN FREE — PREVIEW";const play=document.createElement("button");play.textContent="▶ PREVIEW";play.disabled=!track.preview_path;play.onclick=()=>playPublicPreview(track);const missing=document.createElement("small");missing.textContent=track.preview_path?"":t("previewMissing");const price=document.createElement("p");price.className="full-price";price.textContent=(lang==="sw"?"WIMBO MZIMA: TSh ":"FULL SONG: TSh ")+Number(track.price_tsh||0).toLocaleString();
 const buy=document.createElement("button");buy.className="secondary";buy.textContent=lang==="sw"?"NUNUA WIMBO MZIMA":"BUY FULL SONG";buy.disabled=Number(track.price_tsh||0)<=0;buy.onclick=()=>startTrackPurchase(track);
 
 const share=document.createElement("button");share.className="secondary";share.textContent=t("share");share.onclick=()=>shareTrack(track);
 const links=document.createElement("div");links.className="platform-links";[["Boomplay",track.boomplay_url],["Spotify",track.spotify_url],["Apple Music",track.apple_music_url],["YouTube Music",track.youtube_music_url]].forEach(([name,url])=>{if(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=name;links.appendChild(a)}});
-info.append(heading,artist,genre,freeLabel,play,missing,price,buy,share,links);addDownloadCount(info,track.id,downloadStats);card.append(image,info);list.appendChild(card)
+info.append(heading,artist,genre,freeLabel,play,missing,price,buy,share,links);addPreviewCount(info,track.id,previewStats);addDownloadCount(info,track.id,downloadStats);card.append(image,info);list.appendChild(card)
 }
+await loadPopularSongs();
 searchZego(document.getElementById("zegoSearchInput")?.value||"");
 }catch(error){list.textContent=t("publicError")+" "+error.message;searchZego(document.getElementById("zegoSearchInput")?.value||"")}
 }
