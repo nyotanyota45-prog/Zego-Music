@@ -634,8 +634,17 @@ async function loadAdminDashboard(){
    const row=document.createElement("div");row.className="track";
    const info=document.createElement("div");info.className="track-info";
    const title=document.createElement("strong");title.textContent=item.artist_name||"Artist";
-   const details=document.createElement("small");details.textContent=(item.account_type||"artist")+" · "+(item.email||item.id);
-   info.append(title,document.createElement("br"),details);row.append(info);artistList.appendChild(row);
+   const details=document.createElement("small");
+   details.textContent=(item.account_type||"artist")+" · "+(item.email||item.id)+" · "+
+     (item.is_suspended ? (lang==="en"?"SUSPENDED":"IMESIMAMISHWA") : (lang==="en"?"ACTIVE":"INAENDELEA"));
+   info.append(title,document.createElement("br"),details);
+   const action=document.createElement("button");
+   action.className=item.is_suspended?"":"danger";
+   action.textContent=item.is_suspended
+     ? (lang==="en"?"Reactivate":"Rudisha kazini")
+     : (lang==="en"?"Suspend":"Simamisha");
+   action.onclick=()=>setArtistSuspension(item.id, !item.is_suspended, item.artist_name||"Artist");
+   row.append(info,action);artistList.appendChild(row);
   });
   if(!(accounts.data||[]).length)artistList.textContent=t("adminNoArtists");
  }catch(e){
@@ -647,6 +656,25 @@ async function reviewAdminPackage(id,decision){
  const {error}=await db.rpc("zego_admin_review_package",{p_subscription_id:id,p_decision:decision});
  if(error){showMessage("adminNotice",error.message,true);return;}
  showMessage("adminNotice",decision==="approve"?t("adminApproved"):t("adminRejected"));
+ await loadAdminDashboard();
+}
+
+async function setArtistSuspension(userId, suspend, artistName){
+ const question = lang==="en"
+   ? (suspend ? "Suspend "+artistName+"? This will block new music uploads." : "Reactivate "+artistName+"?")
+   : (suspend ? "Unasimamisha akaunti ya "+artistName+"? Haitaweza kupakia nyimbo mpya." : "Unafungua tena akaunti ya "+artistName+"?");
+ if(!confirm(question))return;
+ const {error}=await db.rpc("zego_admin_set_suspension",{
+   p_user_id:userId,
+   p_suspend:suspend
+ });
+ if(error){
+   showMessage("adminNotice",error.message,true);
+   return;
+ }
+ showMessage("adminNotice",suspend
+   ? (lang==="en"?"Account suspended.":"Akaunti imesimamishwa.")
+   : (lang==="en"?"Account reactivated.":"Akaunti imefunguliwa tena."));
  await loadAdminDashboard();
 }
 
