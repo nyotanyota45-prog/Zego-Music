@@ -697,17 +697,16 @@ async function openArtistProfile(artistId,artistName,imagePath,isVerified){
  if(isVerified){const tick=document.createElement("span");tick.className="verified-tick";tick.textContent="✓";tick.title="Verified Artist";title.appendChild(tick)}
  head.append(img,title);detail.appendChild(head);
  const sub=document.createElement("p");sub.textContent=lang==="en"?"Music released by this artist":"Kazi za muziki zilizowekwa na msanii huyu";detail.appendChild(sub);
-  const artistTotal=document.createElement("p");
-  const totalDownloads=tracksResult.data.filter(t=>same(t.artist_name)).reduce((sum,t)=>sum+(downloadStats.get(String(t.id))||0),0);
-  artistTotal.className="notice";
-  artistTotal.textContent=(lang==="en"?"Total artist downloads: ":"Jumla ya downloads za msanii: ")+totalDownloads.toLocaleString();
-  detail.appendChild(artistTotal);
  const songsTitle=document.createElement("h3");songsTitle.textContent=lang==="en"?"Songs":"Nyimbo";detail.appendChild(songsTitle);
  const releasesTitle=document.createElement("h3");releasesTitle.textContent=lang==="en"?"EPs & Albums":"EP na Albums";
  try{
   const [tracksResult,releasesResult,downloadStats,previewStats]=await Promise.all([db.rpc("get_public_tracks_v2"),db.rpc("zego_public_releases"),getPublicDownloadStats(),getPublicPreviewStats()]);
   if(tracksResult.error)throw tracksResult.error;if(releasesResult.error)throw releasesResult.error;
   const same=n=>String(n||"").trim().toLocaleLowerCase()===String(artistName||"").trim().toLocaleLowerCase();
+  const totalDownloads=(tracksResult.data||[]).filter(t=>same(t.artist_name)).reduce((sum,t)=>sum+(downloadStats.get(String(t.id))||0),0);
+  const artistTotal=document.createElement("p");artistTotal.className="notice";
+  artistTotal.textContent=(lang==="en"?"Total artist downloads: ":"Jumla ya downloads za msanii: ")+totalDownloads.toLocaleString();
+  detail.appendChild(artistTotal);
   const tracks=(tracksResult.data||[]).filter(t=>same(t.artist_name)&&!t.release_id);
   const releases=(releasesResult.data||[]).filter(r=>same(r.artist_name));
   if(!tracks.length){const empty=document.createElement("p");empty.className="artist-detail-empty";empty.textContent=lang==="en"?"No individual songs published yet.":"Bado hakuna nyimbo zilizochapishwa.";detail.appendChild(empty)}
