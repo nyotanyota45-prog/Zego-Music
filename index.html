@@ -225,6 +225,19 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 
 <div id="upload" class="tab panel hidden">
 <h2 data-t="upload">Pakia Muziki</h2>
+<p>Chagua aina ya release unayotaka kupakia.</p>
+<label>Aina ya Release</label>
+<select id="releaseType" onchange="changeReleaseType()">
+<option value="single">Single — Wimbo mmoja</option>
+<option value="ep">EP — Nyimbo kadhaa</option>
+<option value="album">Album — Tracklist kamili</option>
+</select>
+<div id="releaseTitleWrap" class="hidden">
+<label>Jina la EP / Album</label><input id="releaseTitle" placeholder="Jina la release">
+<p>Ongeza nyimbo kwa mpangilio unaotaka. Kila wimbo unahitaji faili kamili na preview.</p>
+<div id="releaseTracks"></div>
+<button type="button" class="secondary" onclick="addReleaseTrack()">+ Ongeza wimbo</button>
+</div>
 <p data-t="uploadText">Pakia wimbo mzima pamoja na preview yake kwa mashabiki.</p>
 <div id="labelUploadArtistWrap" class="hidden">
 <label data-t="uploadingArtist">Msanii anayepakia wimbo</label>
@@ -388,7 +401,22 @@ try{const dimensions=await new Promise((resolve,reject)=>{const image=new Image(
 }
 document.getElementById("coverFile").addEventListener("change",async function(){const file=this.files[0],preview=document.getElementById("coverPreview");preview.innerHTML="";if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null}if(!file)return;const result=await validateCover(file);if(!result.valid){showMessage("uploadMessage",result.message,true);this.value="";return}previewObjectUrl=URL.createObjectURL(file);const img=document.createElement("img");img.className="preview";img.alt="Cover preview";img.src=previewObjectUrl;preview.appendChild(img);showMessage("uploadMessage",lang==="sw"?"Cover iko sawa.":"Cover is valid.")});
 function cleanUrl(value){const raw=value.trim();if(!raw)return null;try{const url=new URL(raw);if(url.protocol!=="https:"&&url.protocol!=="http:")return null;return url.href}catch(e){return null}}
+function changeReleaseType(){
+ const type=document.getElementById("releaseType").value,wrap=document.getElementById("releaseTitleWrap");
+ wrap.classList.toggle("hidden",type==="single");
+ if(type!=="single"&&!document.querySelector(".release-track-row"))addReleaseTrack();
+}
+let releaseTrackCounter=0;
+function addReleaseTrack(){
+ const host=document.getElementById("releaseTracks"),n=++releaseTrackCounter,row=document.createElement("div");
+ row.className="card release-track-row";row.style.margin="12px 0";
+ row.innerHTML=`<h3>Track ${host.children.length+1}</h3><label>Jina la wimbo</label><input class="rt-title" placeholder="Song title" required><label>Wimbo mzima</label><input class="rt-audio" type="file" accept="audio/*" required><label>Preview ya mashabiki</label><input class="rt-preview" type="file" accept="audio/*" required><button type="button" class="danger" onclick="this.parentElement.remove();renumberReleaseTracks()">Ondoa wimbo</button>`;
+ host.appendChild(row);renumberReleaseTracks();
+}
+function renumberReleaseTracks(){document.querySelectorAll(".release-track-row h3").forEach((h,i)=>h.textContent="Track "+(i+1));}
 async function uploadMusic(){
+const selectedReleaseType=document.getElementById("releaseType")?.value||"single";
+if(selectedReleaseType!=="single")return uploadReleaseBundle(selectedReleaseType);
 if(!(await zegoHasActivePackage())){showMessage("uploadMessage","Unahitaji kifurushi kilichoidhinishwa kabla ya kupakia. Fungua sehemu ya Vifurushi Vyangu.",true);const packageNav=[...document.querySelectorAll("nav button")].find(b=>b.textContent.includes("Vifurushi Vyangu"));openTab("packagesTab",packageNav);await zegoLoadPackage();return}
 const isLabel=String(currentProfile?.account_type||"").toLowerCase()==="label",selectedLabelArtist=isLabel?document.getElementById("labelUploadArtist").value:"";if(isLabel&&!selectedLabelArtist){showMessage("uploadMessage","Chagua msanii wa Label kwanza.",true);return}
 const title=document.getElementById("songTitle").value.trim(),genre=document.getElementById("genre").value,file=document.getElementById("audioFile").files[0],preview=document.getElementById("previewFile").files[0],cover=document.getElementById("coverFile").files[0],priceValue=document.getElementById("songPrice").value,button=document.getElementById("uploadButton");
@@ -400,6 +428,36 @@ try{const folder=currentUser.id+"/"+Date.now(),ext=f=>f.name.includes(".")?safeN
 const selectedArtist=isLabel?((await db.from("zego_label_artists").select("id,artist_name").eq("id",selectedLabelArtist).eq("label_user_id",currentUser.id).single()).data):null;if(isLabel&&!selectedArtist)throw new Error("Msanii wa Label hakupatikana. Refresh kisha jaribu tena.");
 const {error:dbError}=await db.from("tracks").insert({user_id:currentUser.id,artist_name:isLabel?selectedArtist.artist_name:currentProfile.artist_name,label_artist_id:isLabel?selectedArtist.id:null,account_type:currentProfile.account_type,song_title:title,genre:genre,audio_path:audioPath,preview_path:previewPath,cover_path:coverPath,price_tsh:Number(priceValue||0),...urls,status:"pending",created_at:new Date().toISOString()});if(dbError)throw dbError;showMessage("uploadMessage",t("uploadSuccess"));["songTitle","audioFile","previewFile","coverFile","songPrice","boomplayUrl","spotifyUrl","appleUrl","youtubeUrl"].forEach(id=>document.getElementById(id).value="");document.getElementById("coverPreview").innerHTML="";if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null}await loadLibrary();await loadPublicTracks()
 }catch(error){const paths=[audioPath,previewPath,coverPath].filter(Boolean);if(paths.length)await db.storage.from(BUCKET_NAME).remove(paths);showMessage("uploadMessage",error.message,true)}finally{button.disabled=false;button.textContent=t("uploadButton")}
+}
+
+
+async function uploadReleaseBundle(releaseType){
+ if(!(await zegoHasActivePackage())){showMessage("uploadMessage","Unahitaji kifurushi kilichoidhinishwa kabla ya kupakia.",true);return;}
+ const isLabel=String(currentProfile?.account_type||"").toLowerCase()==="label",labelId=isLabel?document.getElementById("labelUploadArtist").value:"";
+ if(isLabel&&!labelId){showMessage("uploadMessage","Chagua msanii wa Label kwanza.",true);return;}
+ const releaseTitle=document.getElementById("releaseTitle").value.trim(),cover=document.getElementById("coverFile").files[0],genre=document.getElementById("genre").value,price=Number(document.getElementById("songPrice").value||0),rows=[...document.querySelectorAll(".release-track-row")];
+ if(!releaseTitle||!cover||rows.length<(releaseType==="ep"?2:2)){showMessage("uploadMessage","Jaza jina la release, cover na angalau nyimbo mbili.",true);return;}
+ if(!Number.isFinite(price)||price<0){showMessage("uploadMessage","Bei si sahihi.",true);return;}
+ const validation=await validateCover(cover);if(!validation.valid){showMessage("uploadMessage",validation.message,true);return;}
+ const tracks=rows.map((row)=>({title:row.querySelector(".rt-title").value.trim(),audio:row.querySelector(".rt-audio").files[0],preview:row.querySelector(".rt-preview").files[0]}));
+ if(tracks.some(x=>!x.title||!x.audio||!x.preview||!x.audio.type.startsWith("audio/")||!x.preview.type.startsWith("audio/"))){showMessage("uploadMessage","Kila track inahitaji jina, wimbo mzima na preview ya sauti.",true);return;}
+ const button=document.getElementById("uploadButton"),paths=[];button.disabled=true;button.textContent="Inapakia...";
+ try{
+  let artistName=currentProfile.artist_name,labelArtistId=null;
+  if(isLabel){const {data,error}=await db.from("zego_label_artists").select("id,artist_name").eq("id",labelId).eq("label_user_id",currentUser.id).single();if(error)throw error;if(!data)throw new Error("Msanii wa Label hakupatikana.");artistName=data.artist_name;labelArtistId=data.id;}
+  const stamp=Date.now(),ext=f=>f.name.includes(".")?safeName(f.name.split(".").pop()):"audio",uploadOne=async(path,file)=>{const r=await db.storage.from(BUCKET_NAME).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(r.error)throw r.error;paths.push(path);};
+  const coverPath=currentUser.id+"/"+stamp+"-"+safeName(releaseTitle)+"-cover."+ext(cover);await uploadOne(coverPath,cover);
+  const {data:release,error:releaseError}=await db.from("music_releases").insert({user_id:currentUser.id,artist_name:artistName,release_title:releaseTitle,release_type:releaseType,genre,cover_path:coverPath,price_tsh:price,status:"pending"}).select("id").single();if(releaseError)throw releaseError;
+  const records=[];
+  for(let i=0;i<tracks.length;i++){
+   const item=tracks[i],base=currentUser.id+"/"+stamp+"-"+(i+1)+"-"+safeName(item.title),audioPath=base+"-full."+ext(item.audio),previewPath=base+"-preview."+ext(item.preview);
+   await uploadOne(audioPath,item.audio);await uploadOne(previewPath,item.preview);
+   records.push({user_id:currentUser.id,artist_name:artistName,label_artist_id:labelArtistId,account_type:currentProfile.account_type,song_title:item.title,genre,audio_path:audioPath,preview_path:previewPath,cover_path:coverPath,price_tsh:price,release_id:release.id,track_number:i+1,status:"pending",created_at:new Date().toISOString()});
+  }
+  const {error:tracksError}=await db.from("tracks").insert(records);if(tracksError)throw tracksError;
+  showMessage("uploadMessage",releaseType.toUpperCase()+" imewasilishwa kwa Admin kwa ajili ya uhakiki. Nyimbo: "+records.length);
+  document.getElementById("releaseTitle").value="";document.getElementById("releaseTracks").innerHTML="";document.getElementById("coverFile").value="";document.getElementById("songPrice").value="";document.getElementById("coverPreview").innerHTML="";await loadLibrary();await loadPublicTracks();
+ }catch(error){if(paths.length)await db.storage.from(BUCKET_NAME).remove(paths);showMessage("uploadMessage","Hitilafu: "+error.message,true)}finally{button.disabled=false;button.textContent=t("uploadButton");}
 }
 
 /* PLAYER */
