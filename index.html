@@ -112,6 +112,13 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <div class="panel auth">
 <h2 id="authTitle">Ingia</h2>
 <div id="message"></div>
+<div id="resetPasswordFields" class="hidden">
+<label>Password mpya</label>
+<input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Weka password mpya">
+<label>Rudia password mpya</label>
+<input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Thibitisha password mpya">
+<button type="button" onclick="updateNewPassword()">Hifadhi password mpya</button>
+</div>
 <div id="signupFields" class="hidden">
 <label data-t="fullName">Jina kamili</label>
 <input id="fullName" placeholder="Jina lako kamili">
@@ -295,6 +302,20 @@ const BUCKET_NAME="music-files";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 
 let currentUser=null,currentProfile=null,lang="sw",authMode="login";
+let passwordRecoveryMode=window.location.hash.includes("type=recovery") || new URLSearchParams(window.location.search).has("code");
+db.auth.onAuthStateChange((event, session)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  passwordRecoveryMode=true;
+  currentUser=session?.user||null;
+  showAuth("login");
+  document.getElementById("resetPasswordFields").classList.remove("hidden");
+  document.getElementById("authTitle").textContent="Weka password mpya";
+  document.getElementById("authButton").classList.add("hidden");
+  document.getElementById("email").classList.add("hidden");
+  document.getElementById("password").classList.add("hidden");
+  document.getElementById("switchText").classList.add("hidden");
+ }
+});
 let previewObjectUrl=null,currentAudio=new Audio(),currentAudioPath=null;
 
 const words={
@@ -462,6 +483,30 @@ const email=document.getElementById("email").value.trim();
 if(!email){showMessage("message",t("fillFields"),true);return}
 const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
 if(error)showMessage("message",error.message,true);else showMessage("message",t("resetSent"));
+}
+async function updateNewPassword(){
+ const password=document.getElementById("newPassword").value;
+ const confirm=document.getElementById("confirmNewPassword").value;
+ if(password.length<8){showMessage("message","Password iwe na herufi/namba angalau 8.",true);return}
+ if(password!==confirm){showMessage("message","Password hazifanani.",true);return}
+ const button=document.querySelector("#resetPasswordFields button");
+ button.disabled=true;
+ try{
+  const {error}=await db.auth.updateUser({password});
+  if(error)throw error;
+  passwordRecoveryMode=false;
+  document.getElementById("resetPasswordFields").classList.add("hidden");
+  document.getElementById("authButton").classList.remove("hidden");
+  document.getElementById("email").classList.remove("hidden");
+  document.getElementById("password").classList.remove("hidden");
+  document.getElementById("switchText").classList.remove("hidden");
+  document.getElementById("password").value="";
+  showMessage("message","Password imebadilishwa. Sasa unaweza kuingia kwa password mpya.");
+  await db.auth.signOut();
+  showAuth("login");
+  showMessage("message","Password imebadilishwa. Ingia kwa kutumia password mpya.");
+ }catch(error){showMessage("message",error.message||"Imeshindikana kubadilisha password.",true)}
+ finally{button.disabled=false}
 }
 async function enterDashboard(user){
 currentUser=user;
@@ -896,6 +941,7 @@ if(error){alert(error.message);return}
 currentUser=null;currentProfile=null;goHome();
 }
 async function restoreSession(){
+if(passwordRecoveryMode){showAuth("login");document.getElementById("resetPasswordFields").classList.remove("hidden");return}
 const {data,error}=await db.auth.getSession();if(error)return;
 if(data.session){
 try{await enterDashboard(data.session.user)}
