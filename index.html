@@ -660,17 +660,25 @@ async function openArtistProfile(artistId,artistName,imagePath,isVerified){
 }
 function closeArtistProfile(){const detail=document.getElementById("publicArtistDetail"),grid=document.getElementById("publicArtistProfiles"),music=document.getElementById("publicMusicList"),search=document.querySelector(".search-wrap");detail.classList.add("hidden");grid.classList.remove("hidden");music.classList.remove("hidden");if(search)search.classList.remove("hidden");}
 function searchZego(value){
- const q=(value||"").trim().toLocaleLowerCase();
- const status=document.getElementById("zegoSearchStatus");
- let shown=0;
- document.querySelectorAll("#publicArtistProfiles .artist-card").forEach(card=>{const yes=!q||card.textContent.toLocaleLowerCase().includes(q);card.style.display=yes?"":"none";if(yes)shown++});
- document.querySelectorAll("#publicMusicList .public-track").forEach(card=>{const yes=!q||card.textContent.toLocaleLowerCase().includes(q);card.style.display=yes?"":"none";if(yes)shown++});
- if(status)status.textContent=q?(shown?(lang==="en"?"Results: ":"Matokeo: ")+shown:(lang==="en"?"No results found.":"Hakuna matokeo yaliyopatikana.")):(lang==="en"?"Search artists, songs, EPs or albums.":"Tafuta msanii, wimbo, EP au Album.");
+ const raw=(value||"").trim();
+ const normalize=value=>String(value||"").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+ const q=normalize(raw),status=document.getElementById("zegoSearchStatus");
+ const artistCards=[...document.querySelectorAll("#publicArtistProfiles .artist-card")];
+ const musicCards=[...document.querySelectorAll("#publicMusicList .public-track")];
+ let artistMatches=0,musicMatches=0;
+ artistCards.forEach(card=>{const match=!q||normalize(card.innerText||card.textContent).includes(q);card.style.display=match?"":"none";if(match)artistMatches++});
+ musicCards.forEach(card=>{const match=!q||normalize(card.innerText||card.textContent).includes(q);card.style.display=match?"":"none";if(match)musicMatches++});
+ const total=artistMatches+musicMatches;
+ if(status){
+  if(!q)status.textContent=lang==="en"?"Search artists, songs, EPs or albums.":"Tafuta msanii, wimbo, EP au Album.";
+  else if(total)status.textContent=(lang==="en"?"Found ":"Matokeo: ")+total+(lang==="en"?" result(s) — ":" · ")+(lang==="en"?"Artists: ":"Wasanii: ")+artistMatches+" · "+(lang==="en"?"Music: ":"Muziki: ")+musicMatches;
+  else status.textContent=lang==="en"?"No results found. Try another name or title.":"Hakuna matokeo. Jaribu jina au kichwa kingine.";
+ }
 }
 
 /* PUBLIC MUSIC: RPC RETURNS PUBLIC METADATA ONLY; NEVER REQUEST FULL AUDIO PATH */
 async function loadPublicTracks(){
-loadPublicArtistProfiles();
+await loadPublicArtistProfiles();
 const list=document.getElementById("publicMusicList");if(!list)return;list.textContent=t("loadingMusic");
 try{
 const {data:releaseData,error:releaseError}=await db.rpc("zego_public_releases");if(releaseError)throw releaseError;
@@ -679,7 +687,7 @@ for(const release of (releaseData||[])){
  const card=document.createElement("div");card.className="public-track";const image=document.createElement("img");image.alt="Release cover";if(release.cover_path){const cover=await db.storage.from(BUCKET_NAME).createSignedUrl(release.cover_path,3600);if(!cover.error)image.src=cover.data.signedUrl}
  const info=document.createElement("div");info.className="public-info";const heading=document.createElement("h3");heading.textContent=(release.release_type==="ep"?"EP: ":"ALBUM: ")+(release.release_title||"Release");const artist=document.createElement("p");const artistLink=document.createElement("button");artistLink.className="public-artist-link";artistLink.textContent=release.artist_name||"ZEGO Artist";artistLink.onclick=()=>{const a=publicArtistCache.find(x=>String(x.artist_name||"").toLowerCase()===String(release.artist_name||"").toLowerCase());if(a)openArtistProfile(a.id,a.artist_name,a.profile_image_path,a.is_verified)};artist.appendChild(artistLink);const trackNames=document.createElement("p");trackNames.textContent=(release.tracks||[]).map((x,i)=>(x.track_number||i+1)+". "+x.song_title).join(" · ");const price=document.createElement("p");price.className="full-price";price.textContent=(lang==="sw"?"BEI YA RELEASE NZIMA: TSh ":"FULL RELEASE PRICE: TSh ")+Number(release.price_tsh||0).toLocaleString();const buy=document.createElement("button");buy.className="secondary";buy.textContent=lang==="sw"?"NUNUA EP / ALBUM NZIMA":"BUY FULL EP / ALBUM";buy.disabled=Number(release.price_tsh||0)<=0;buy.onclick=()=>startReleasePurchase(release);info.append(heading,artist,trackNames,price,buy);card.append(image,info);list.appendChild(card);
 }
-if(!tracks.length && !(releaseData||[]).length){list.textContent=t("noPublicMusic");return}
+if(!tracks.length && !(releaseData||[]).length){list.textContent=t("noPublicMusic");searchZego(document.getElementById("zegoSearchInput")?.value||"");return}
 for(const track of tracks){
  if(track.release_id||bundleTrackIds.has(track.id))continue;
 const card=document.createElement("div");card.className="public-track";const image=document.createElement("img");image.alt="Song cover";if(track.cover_path){const result=await db.storage.from(BUCKET_NAME).createSignedUrl(track.cover_path,3600);if(!result.error)image.src=result.data.signedUrl}
@@ -690,7 +698,8 @@ const share=document.createElement("button");share.className="secondary";share.t
 const links=document.createElement("div");links.className="platform-links";[["Boomplay",track.boomplay_url],["Spotify",track.spotify_url],["Apple Music",track.apple_music_url],["YouTube Music",track.youtube_music_url]].forEach(([name,url])=>{if(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=name;links.appendChild(a)}});
 info.append(heading,artist,genre,freeLabel,play,missing,price,buy,share,links);card.append(image,info);list.appendChild(card)
 }
-}catch(error){list.textContent=t("publicError")+" "+error.message}
+searchZego(document.getElementById("zegoSearchInput")?.value||"");
+}catch(error){list.textContent=t("publicError")+" "+error.message;searchZego(document.getElementById("zegoSearchInput")?.value||"")}
 }
 
 /* ZEGO MUSIC STORE: account checkout OR guest checkout. Payment is not collected here. */
