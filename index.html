@@ -700,7 +700,7 @@ async function openArtistProfile(artistId,artistName,imagePath,isVerified){
  const songsTitle=document.createElement("h3");songsTitle.textContent=lang==="en"?"Songs":"Nyimbo";detail.appendChild(songsTitle);
  const releasesTitle=document.createElement("h3");releasesTitle.textContent=lang==="en"?"EPs & Albums":"EP na Albums";
  try{
-  const [tracksResult,releasesResult,downloadStats,previewStats]=await Promise.all([db.rpc("get_public_tracks_v2"),db.rpc("zego_public_releases"),getPublicDownloadStats(),getPublicPreviewStats()]);
+  const [tracksResult,releasesResult,downloadStats,previewStats]=await Promise.all([db.rpc("get_public_tracks_v2"),db.rpc("zego_public_releases"),getPublicDownloadStats(),getPublicPreviewStats().catch(e=>{console.warn("Preview stats:",e.message);return new Map()})]);
   if(tracksResult.error)throw tracksResult.error;if(releasesResult.error)throw releasesResult.error;
   const same=n=>String(n||"").trim().toLocaleLowerCase()===String(artistName||"").trim().toLocaleLowerCase();
   const totalDownloads=(tracksResult.data||[]).filter(t=>same(t.artist_name)).reduce((sum,t)=>sum+(downloadStats.get(String(t.id))||0),0);
