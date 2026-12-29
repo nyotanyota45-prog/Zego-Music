@@ -140,6 +140,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <button class="active" onclick="openTab('overview',this)" data-t="overview">Muhtasari</button>
 <button onclick="openTab('packagesTab',this)" data-t="myPackages">Vifurushi Vyangu</button>
 <button id="labelNav" class="hidden" onclick="openTab('labelArtists',this)" data-t="labelArtists">Wasanii wa Label</button>
+<button id="adminNav" class="hidden" onclick="openTab('adminPanel',this)" data-t="admin">Admin</button>
 <button onclick="openTab('profile',this)" data-t="profile">Profile</button>
 <button onclick="openTab('upload',this)" data-t="upload">Pakia Muziki</button>
 <button onclick="openTab('library',this)" data-t="library">Maktaba</button>
@@ -183,6 +184,23 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <div id="labelArtistMessage"></div>
 <div id="labelArtistCount"></div>
 <div id="labelArtistList"></div>
+</div>
+
+
+<div id="adminPanel" class="tab panel hidden">
+<h2 data-t="adminTitle">ZEGO Admin Dashboard</h2>
+<p id="adminNotice" class="notice">Admin access only.</p>
+<button onclick="loadAdminDashboard()" data-t="adminRefresh">Refresh Dashboard</button>
+<div class="cards" id="adminStats">
+ <div class="card"><small data-t="adminArtists">Artists</small><div class="stat" id="adminArtistCount">—</div></div>
+ <div class="card"><small data-t="adminLabels">Labels</small><div class="stat" id="adminLabelCount">—</div></div>
+ <div class="card"><small data-t="adminTracks">Tracks</small><div class="stat" id="adminTrackCount">—</div></div>
+ <div class="card"><small data-t="adminPending">Pending packages</small><div class="stat" id="adminPendingCount">—</div></div>
+</div>
+<h3 data-t="adminPendingTitle">Package requests awaiting review</h3>
+<div id="adminPendingList"><p>Load dashboard to see requests.</p></div>
+<h3 data-t="adminArtistTitle">Registered artists and labels</h3>
+<div id="adminArtistList"><p>Load dashboard to see accounts.</p></div>
 </div>
 
 <div id="profile" class="tab panel hidden">
@@ -286,7 +304,7 @@ heroText:"Jukwaa la wasanii na lebo za muziki.",join:"Jiunge na ZEGO",login:"Ing
 publicTitle:"Muziki wa Mashabiki",publicDescription:"Sikiliza preview za nyimbo zilizochapishwa na wasanii wa ZEGO MUSIC.",
 loadingMusic:"Inatafuta nyimbo...",noPublicMusic:"Hakuna nyimbo zilizochapishwa kwa sasa.",
 play:"Cheza",about:"Kuhusu ZEGO",aboutText:"ZEGO MUSIC inalenga kuwapa wasanii nafasi ya kusimamia muziki wao na kufikia mashabiki wao.",
-services:"Huduma Zetu",distributionText:"Huduma za usambazaji wa muziki.",dashboardText:"Simamia akaunti yako ya msanii.",
+services:"Huduma Zetu",distributionText:"Huduma za usambazaji wa muziki.",dashboardText:"Simamia akaunti yako ya msanii.",admin:"Admin",adminTitle:"Dashibodi ya Mkurugenzi",adminRefresh:"Onyesha upya",adminArtists:"Wasanii",adminLabels:"Lebo",adminTracks:"Nyimbo",adminPending:"Maombi yanayosubiri",adminPendingTitle:"Maombi ya vifurushi yanayosubiri",adminArtistTitle:"Wasanii na lebo waliosajiliwa",adminNoPending:"Hakuna maombi yanayosubiri.",adminNoArtists:"Hakuna akaunti zilizopatikana.",adminApprove:"Idhinisha",adminReject:"Kataa",adminApproved:"Kifurushi kimeidhinishwa.",adminRejected:"Ombi limekataliwa.",adminError:"Hitilafu ya Admin",adminOnly:"Sehemu hii inaruhusiwa kwa Admin pekee.",
 fanText:"Muziki kwa mashabiki.",packages:"Packages",annual:"Kwa mwaka.",fullName:"Jina kamili",
 artistName:"Jina la msanii au label",accountType:"Aina ya akaunti",package:"Package",password:"Password",
 forgot:"Umesahau password?",backHome:"Rudi mwanzo",overview:"Muhtasari",profile:"Profile",
@@ -322,7 +340,7 @@ heroText:"A platform for artists and music labels.",join:"Join ZEGO",login:"Logi
 publicTitle:"Music for Fans",publicDescription:"Listen to song previews published by ZEGO MUSIC artists.",
 loadingMusic:"Loading music...",noPublicMusic:"There are no published songs yet.",play:"Play",
 about:"About ZEGO",aboutText:"ZEGO MUSIC gives artists a place to manage their music and reach fans.",
-services:"Our Services",distributionText:"Music distribution services.",dashboardText:"Manage your artist account.",
+services:"Our Services",distributionText:"Music distribution services.",dashboardText:"Manage your artist account.",admin:"Admin",adminTitle:"ZEGO Admin Dashboard",adminRefresh:"Refresh Dashboard",adminArtists:"Artists",adminLabels:"Labels",adminTracks:"Tracks",adminPending:"Pending packages",adminPendingTitle:"Package requests awaiting review",adminArtistTitle:"Registered artists and labels",adminNoPending:"There are no pending requests.",adminNoArtists:"No accounts found.",adminApprove:"Approve",adminReject:"Reject",adminApproved:"Package approved.",adminRejected:"Request rejected.",adminError:"Admin error",adminOnly:"This area is for Admins only.",
 fanText:"Music for fans.",packages:"Packages",annual:"Year",fullName:"Full Name",
 artistName:"Artist / Label Name",accountType:"Account Type",package:"Package",password:"Password",
 forgot:"Forgot password?",backHome:"Back to Home",overview:"Overview",profile:"Profile",
@@ -458,6 +476,9 @@ account_type:metadata.account_type||"artist"
 if(created.error)throw created.error;profile=created.data;
 }
 currentProfile=profile;
+let adminCheck=await db.from("zego_admins").select("user_id").eq("user_id",user.id).maybeSingle();
+const isAdmin=!adminCheck.error && !!adminCheck.data;
+document.getElementById("adminNav").classList.toggle("hidden",!isAdmin);
 document.getElementById("home").classList.add("hidden");
 document.getElementById("authArea").classList.add("hidden");
 document.getElementById("dashboard").classList.remove("hidden");
@@ -474,7 +495,7 @@ function openTab(name,button){
 document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
 document.getElementById(name).classList.remove("hidden");
 document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));
-if(button)button.classList.add("active");if(name==="library")loadLibrary();if(name==="labelArtists")loadLabelArtists();
+if(button)button.classList.add("active");if(name==="library")loadLibrary();if(name==="labelArtists")loadLabelArtists();if(name==="adminPanel")loadAdminDashboard();
 }
 async function saveProfile(){
 const artist=document.getElementById("profileArtist").value.trim();
@@ -517,6 +538,71 @@ async function removeLabelArtist(id,name){
  const {error}=await db.from("zego_label_artists").delete().eq("id",id).eq("label_user_id",currentUser.id);
  if(error){showMessage("labelArtistMessage",error.message,true);return;}
  showMessage("labelArtistMessage","Msanii ameondolewa.");await loadLabelArtists();
+}
+
+
+async function loadAdminDashboard(){
+ const notice=document.getElementById("adminNotice");
+ const pendingList=document.getElementById("adminPendingList");
+ const artistList=document.getElementById("adminArtistList");
+ notice.textContent=lang==="en"?"Checking administrator access...":"Inakagua ruhusa ya Admin...";
+ const {data:role,error:roleError}=await db.from("zego_admins").select("user_id").eq("user_id",currentUser.id).maybeSingle();
+ if(roleError || !role){
+  notice.textContent=t("adminOnly"); notice.className="notice error";
+  document.getElementById("adminNav").classList.add("hidden");
+  return;
+ }
+ notice.textContent=lang==="en"?"Administrator access verified.":"Ruhusa ya Admin imethibitishwa.";
+ notice.className="notice";
+ try{
+  const [stats,pending,accounts]=await Promise.all([
+   db.rpc("zego_admin_overview"),
+   db.rpc("zego_admin_pending_packages"),
+   db.rpc("zego_admin_accounts")
+  ]);
+  if(stats.error)throw stats.error;
+  if(pending.error)throw pending.error;
+  if(accounts.error)throw accounts.error;
+  const s=stats.data||{};
+  document.getElementById("adminArtistCount").textContent=s.artists??0;
+  document.getElementById("adminLabelCount").textContent=s.labels??0;
+  document.getElementById("adminTrackCount").textContent=s.tracks??0;
+  document.getElementById("adminPendingCount").textContent=s.pending??0;
+  pendingList.innerHTML="";
+  (pending.data||[]).forEach(item=>{
+   const row=document.createElement("div");row.className="track";
+   const info=document.createElement("div");info.className="track-info";
+   const title=document.createElement("strong");
+   title.textContent=(item.artist_name||item.email||item.user_id)+" — "+item.package_code;
+   const details=document.createElement("small");
+   details.textContent="TSh "+Number(item.amount_tsh||0).toLocaleString()+" · "+(item.payment_reference||"No reference");
+   info.append(title,document.createElement("br"),details);
+   const approve=document.createElement("button");approve.textContent=t("adminApprove");
+   approve.onclick=()=>reviewAdminPackage(item.id,"approve");
+   const reject=document.createElement("button");reject.className="danger";reject.textContent=t("adminReject");
+   reject.onclick=()=>reviewAdminPackage(item.id,"reject");
+   row.append(info,approve,reject);pendingList.appendChild(row);
+  });
+  if(!(pending.data||[]).length)pendingList.textContent=t("adminNoPending");
+  artistList.innerHTML="";
+  (accounts.data||[]).forEach(item=>{
+   const row=document.createElement("div");row.className="track";
+   const info=document.createElement("div");info.className="track-info";
+   const title=document.createElement("strong");title.textContent=item.artist_name||"Artist";
+   const details=document.createElement("small");details.textContent=(item.account_type||"artist")+" · "+(item.email||item.id);
+   info.append(title,document.createElement("br"),details);row.append(info);artistList.appendChild(row);
+  });
+  if(!(accounts.data||[]).length)artistList.textContent=t("adminNoArtists");
+ }catch(e){
+  notice.textContent=t("adminError")+": "+e.message;notice.className="notice error";
+ }
+}
+async function reviewAdminPackage(id,decision){
+ if(!confirm(lang==="en"?(decision==="approve"?"Approve this package request?":"Reject this package request?"):(decision==="approve"?"Uidhinishe ombi hili la kifurushi?":"Ukatae ombi hili la kifurushi?")))return;
+ const {error}=await db.rpc("zego_admin_review_package",{p_subscription_id:id,p_decision:decision});
+ if(error){showMessage("adminNotice",error.message,true);return;}
+ showMessage("adminNotice",decision==="approve"?t("adminApproved"):t("adminRejected"));
+ await loadAdminDashboard();
 }
 
 function safeName(name){
