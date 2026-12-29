@@ -206,6 +206,9 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 </div>
 <h3 data-t="adminPendingTitle">Package requests awaiting review</h3>
 <div id="adminPendingList"><p>Load dashboard to see requests.</p></div>
+<h3>Music Approval / Uhakiki wa Nyimbo</h3>
+<p>Nyimbo mpya zitaonekana hapa mpaka Admin azikubali. / New uploads wait here for Admin approval.</p>
+<div id="adminPendingTracks"><p>Bonyeza Refresh Dashboard kuona nyimbo zinazosubiri.</p></div>
 <h3 data-t="adminArtistTitle">Registered artists and labels</h3>
 <div id="adminArtistList"><p>Load dashboard to see accounts.</p></div>
 </div>
@@ -279,7 +282,8 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <div id="withdrawals" class="tab panel hidden">
 <h2 data-t="withdrawals">Malipo</h2>
 <p data-t="withdrawalsNote">Huduma ya kutoa fedha bado haijaunganishwa.</p>
-<p data-t="minimumWithdrawal">Kiwango cha chini cha ombi la kutoa fedha: TSh 100,000.</p>
+<p><strong>Kiwango cha chini cha kutoa fedha: TSh 100,000.</strong></p>
+<p>Ombi la kutoa fedha chini ya TSh 100,000 halitaruhusiwa. Mfumo wa salio na kutuma ombi utaongezwa baada ya kuunganishwa kwa mapato.</p>
 </div>
 <button class="danger" onclick="logout()" data-t="logout">Toka</button>
 </section>
@@ -600,14 +604,16 @@ async function loadAdminDashboard(){
  notice.textContent=lang==="en"?"Administrator access verified.":"Ruhusa ya Admin imethibitishwa.";
  notice.className="notice";
  try{
-  const [stats,pending,accounts]=await Promise.all([
+  const [stats,pending,accounts,pendingTracks]=await Promise.all([
    db.rpc("zego_admin_overview"),
    db.rpc("zego_admin_pending_packages"),
-   db.rpc("zego_admin_accounts")
+   db.rpc("zego_admin_accounts"),
+   db.rpc("zego_admin_pending_tracks")
   ]);
   if(stats.error)throw stats.error;
   if(pending.error)throw pending.error;
   if(accounts.error)throw accounts.error;
+  if(pendingTracks.error)throw pendingTracks.error;
   const s=stats.data||{};
   document.getElementById("adminArtistCount").textContent=s.artists??0;
   document.getElementById("adminLabelCount").textContent=s.labels??0;
@@ -629,22 +635,39 @@ async function loadAdminDashboard(){
    row.append(info,approve,reject);pendingList.appendChild(row);
   });
   if(!(pending.data||[]).length)pendingList.textContent=t("adminNoPending");
+  const trackList=document.getElementById("adminPendingTracks");
+  trackList.innerHTML="";
+  const waitingTracks=pendingTracks.data||[];
+  if(!waitingTracks.length){trackList.textContent=lang==="en"?"No music is waiting for approval.":"Hakuna nyimbo zinazosubiri kuidhinishwa.";}
+  for(const track of waitingTracks){
+   const row=document.createElement("div");row.className="track";
+   if(track.cover_path){
+    const cover=document.createElement("img");cover.className="cover";cover.alt="Cover";
+    const signed=await db.storage.from(BUCKET_NAME).createSignedUrl(track.cover_path,3600);
+    if(!signed.error)cover.src=signed.data.signedUrl;
+    row.appendChild(cover);
+   }
+   const info=document.createElement("div");info.className="track-info";
+   const title=document.createElement("strong");title.textContent=(track.song_title||"Untitled")+" — "+(track.artist_name||"Artist");
+   const details=document.createElement("small");details.textContent=(track.genre||"")+" · "+(track.status||"pending");
+   info.append(title,document.createElement("br"),details);
+   const previewButton=document.createElement("button");previewButton.className="secondary";
+   previewButton.textContent=lang==="en"?"Play preview":"Sikiliza preview";
+   previewButton.disabled=!track.preview_path;
+   previewButton.onclick=()=>playTrack(track.preview_path,(track.song_title||"")+" — Preview");
+   const approve=document.createElement("button");approve.textContent=lang==="en"?"Approve":"Idhinisha";
+   approve.onclick=()=>reviewAdminTrack(track.id,"approve");
+   const reject=document.createElement("button");reject.className="danger";reject.textContent=lang==="en"?"Reject":"Kataa";
+   reject.onclick=()=>reviewAdminTrack(track.id,"reject");
+   row.append(info,previewButton,approve,reject);trackList.appendChild(row);
+  }
   artistList.innerHTML="";
   (accounts.data||[]).forEach(item=>{
    const row=document.createElement("div");row.className="track";
    const info=document.createElement("div");info.className="track-info";
    const title=document.createElement("strong");title.textContent=item.artist_name||"Artist";
-   const details=document.createElement("small");
-   details.textContent=(item.account_type||"artist")+" · "+(item.email||item.id)+" · "+
-     (item.is_suspended ? (lang==="en"?"SUSPENDED":"IMESIMAMISHWA") : (lang==="en"?"ACTIVE":"INAENDELEA"));
-   info.append(title,document.createElement("br"),details);
-   const action=document.createElement("button");
-   action.className=item.is_suspended?"":"danger";
-   action.textContent=item.is_suspended
-     ? (lang==="en"?"Reactivate":"Rudisha kazini")
-     : (lang==="en"?"Suspend":"Simamisha");
-   action.onclick=()=>setArtistSuspension(item.id, !item.is_suspended, item.artist_name||"Artist");
-   row.append(info,action);artistList.appendChild(row);
+   const details=document.createElement("small");details.textContent=(item.account_type||"artist")+" · "+(item.email||item.id);
+   info.append(title,document.createElement("br"),details);row.append(info);artistList.appendChild(row);
   });
   if(!(accounts.data||[]).length)artistList.textContent=t("adminNoArtists");
  }catch(e){
@@ -658,24 +681,24 @@ async function reviewAdminPackage(id,decision){
  showMessage("adminNotice",decision==="approve"?t("adminApproved"):t("adminRejected"));
  await loadAdminDashboard();
 }
-
-async function setArtistSuspension(userId, suspend, artistName){
- const question = lang==="en"
-   ? (suspend ? "Suspend "+artistName+"? This will block new music uploads." : "Reactivate "+artistName+"?")
-   : (suspend ? "Unasimamisha akaunti ya "+artistName+"? Haitaweza kupakia nyimbo mpya." : "Unafungua tena akaunti ya "+artistName+"?");
- if(!confirm(question))return;
- const {error}=await db.rpc("zego_admin_set_suspension",{
-   p_user_id:userId,
-   p_suspend:suspend
- });
- if(error){
-   showMessage("adminNotice",error.message,true);
-   return;
+async function reviewAdminTrack(id,action){
+ let reason=null;
+ if(action==="reject"){
+  reason=prompt(lang==="en"?"Enter the reason for rejecting this song:":"Andika sababu ya kuukataa wimbo huu:");
+  if(reason===null)return;
+  reason=reason.trim();
+  if(!reason){alert(lang==="en"?"A rejection reason is required.":"Lazima uandike sababu ya kukataa.");return;}
  }
- showMessage("adminNotice",suspend
-   ? (lang==="en"?"Account suspended.":"Akaunti imesimamishwa.")
-   : (lang==="en"?"Account reactivated.":"Akaunti imefunguliwa tena."));
+ const question=lang==="en"?(action==="approve"?"Approve this song?":"Reject this song?"):(action==="approve"?"Uidhinishe wimbo huu?":"Ukatae wimbo huu?");
+ if(!confirm(question))return;
+ const {data,error}=await db.rpc("zego_admin_review_track",{
+  p_track_id:id,p_action:action,p_rejection_reason:reason
+ });
+ if(error){showMessage("adminNotice",error.message,true);return;}
+ if(data!==true){showMessage("adminNotice",lang==="en"?"The song was not updated. Check that it is still pending.":"Wimbo haukubadilishwa. Hakikisha bado unasubiri approval.",true);return;}
+ showMessage("adminNotice",action==="approve"?(lang==="en"?"Song approved.":"Wimbo umeidhinishwa."):(lang==="en"?"Song rejected.":"Wimbo umekataliwa."));
  await loadAdminDashboard();
+ await loadPublicTracks();
 }
 
 function safeName(name){
@@ -772,7 +795,7 @@ user_id:currentUser.id,artist_name:isLabel?selectedArtist.artist_name:currentPro
 label_artist_id:isLabel?selectedArtist.id:null,
 account_type:currentProfile.account_type,song_title:title,genre:genre,
 audio_path:audioPath,preview_path:previewPath,cover_path:coverPath,
-price_tsh:Number(priceValue||0),...urls,created_at:new Date().toISOString()
+price_tsh:Number(priceValue||0),...urls,status:"pending",created_at:new Date().toISOString()
 });
 if(dbError)throw dbError;
 showMessage("uploadMessage",t("uploadSuccess"));
@@ -842,7 +865,10 @@ const details=document.createElement("div");details.className="track-info";
 const title=document.createElement("strong");title.textContent=track.song_title||"Untitled";
 const genre=document.createElement("small");genre.textContent=" · "+(track.genre||"");
 const price=document.createElement("p");price.textContent=t("price")+": TSh "+Number(track.price_tsh||0).toLocaleString();
-details.append(title,genre,price);
+const status=document.createElement("small");
+const statusLabels={pending:lang==="en"?"Waiting for Admin approval":"Inasubiri idhini ya Admin",published:lang==="en"?"Approved":"Imeidhinishwa",rejected:lang==="en"?"Rejected":"Imekataliwa"};
+status.textContent=statusLabels[track.status]||track.status||"";
+details.append(title,genre,price,status);
 const fullPlay=document.createElement("button");fullPlay.textContent="▶ "+(lang==="sw"?"Wimbo mzima":"Full song");
 fullPlay.onclick=()=>playTrack(track.audio_path,track.song_title+" — "+track.artist_name);
 const previewPlay=document.createElement("button");previewPlay.className="secondary";
