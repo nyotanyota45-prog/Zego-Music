@@ -216,6 +216,17 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <p>Malipo ya EP/Album nzima. Thibitisha baada ya kuhakiki kumbukumbu ya malipo.</p>
 <button class="secondary" onclick="loadAdminReleasePurchases()">Refresh EP/Album Payments</button>
 <div id="adminReleasePurchases"><p>Hakuna taarifa zilizopakiwa bado.</p></div>
+<hr>
+<h3>ZEGO REVENUE — MAPATO YA MKURUGENZI</h3>
+<p>Mgao wa ZEGO ni 30%, na mgao wa wasanii ni 70% ya mauzo ya EP/Album yaliyothibitishwa. Hesabu hizi ni kabla ya ada za miamala na gharama nyingine.</p>
+<button class="secondary" onclick="loadAdminRevenueSummary()">Refresh Mapato ya ZEGO</button>
+<div class="cards">
+ <div class="card"><small>EP/Album Zilizouzwa</small><div class="stat" id="adminReleaseSales">0</div></div>
+ <div class="card"><small>Jumla ya Mauzo</small><div class="stat" id="adminGrossRevenue">TSh 0</div></div>
+ <div class="card"><small>Wasanii — 70%</small><div class="stat" id="adminArtistShare">TSh 0</div></div>
+ <div class="card"><small>ZEGO / Mkurugenzi — 30%</small><div class="stat" id="adminZegoShare">TSh 0</div></div>
+</div>
+<div id="adminRevenueMessage" class="notice"></div>
 </div>
 
 <div id="profile" class="tab panel hidden">
@@ -280,7 +291,17 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <h2 data-t="library">Maktaba ya Muziki</h2><button onclick="loadLibrary()" data-t="refresh">Refresh</button><div id="musicList"></div>
 </div>
 <div id="streams" class="tab panel hidden"><h2>Streams</h2><p data-t="streamsNote">Taarifa za streams bado hazijaunganishwa.</p></div>
-<div id="earnings" class="tab panel hidden"><h2 data-t="earnings">Mapato</h2><p data-t="earningsNote">Mfumo wa mapato na royalties bado haujaunganishwa.</p></div>
+<div id="earnings" class="tab panel hidden">
+<h2 data-t="earnings">Mapato Yangu</h2>
+<p>Mgao wa msanii ni 70% ya mauzo ya EP/Album yaliyothibitishwa. Mgao huu ni kabla ya ada za miamala na gharama nyingine.</p>
+<button class="secondary" onclick="loadArtistEarnings()">Refresh Mapato</button>
+<div class="cards">
+ <div class="card"><small>EP/Album Zilizouzwa</small><div class="stat" id="artistApprovedSales">0</div></div>
+ <div class="card"><small>Jumla ya Mauzo</small><div class="stat" id="artistGrossSales">TSh 0</div></div>
+ <div class="card"><small>Mgao Wako — 70%</small><div class="stat" id="artistEarnings">TSh 0</div></div>
+</div>
+<div id="artistEarningsMessage" class="notice"></div>
+</div>
 <div id="withdrawals" class="tab panel hidden">
 <h2 data-t="withdrawals">Malipo</h2><p data-t="withdrawalsNote">Huduma ya kutoa fedha bado haijaunganishwa.</p>
 <p><strong>Kiwango cha chini cha kutoa fedha: TSh 100,000.</strong></p>
@@ -373,7 +394,7 @@ if(!profile){const metadata=user.user_metadata||{};const created=await db.from("
 currentProfile=profile;let adminCheck=await db.from("zego_admins").select("user_id").eq("user_id",user.id).maybeSingle();const isAdmin=!adminCheck.error&&!!adminCheck.data;document.getElementById("adminNav").classList.toggle("hidden",!isAdmin);document.getElementById("home").classList.add("hidden");document.getElementById("authArea").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+profile.artist_name;document.getElementById("profileArtist").value=profile.artist_name;document.getElementById("profileType").value=profile.account_type;const isLabel=String(profile.account_type||"").toLowerCase()==="label";document.getElementById("labelNav").classList.toggle("hidden",!isLabel);document.getElementById("labelUploadArtistWrap").classList.toggle("hidden",!isLabel);openTab("overview",document.querySelector("nav button"));await loadLibrary();await zegoLoadPackage();if(isLabel)await loadLabelArtists()
 }
 function openTab(name,button){
-document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));document.getElementById(name).classList.remove("hidden");document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));if(button)button.classList.add("active");if(name==="library")loadLibrary();if(name==="labelArtists")loadLabelArtists();if(name==="adminPanel")loadAdminDashboard();if(name==="purchases"){loadMyPurchases();loadMyReleasePurchases()}
+document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));document.getElementById(name).classList.remove("hidden");document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));if(button)button.classList.add("active");if(name==="library")loadLibrary();if(name==="labelArtists")loadLabelArtists();if(name==="adminPanel")loadAdminDashboard();if(name==="earnings")loadArtistEarnings();if(name==="purchases"){loadMyPurchases();loadMyReleasePurchases()}
 }
 async function saveProfile(){const artist=document.getElementById("profileArtist").value.trim();if(!artist){showMessage("profileMessage",t("fillFields"),true);return}const {data,error}=await db.from("artist_profiles").update({artist_name:artist}).eq("id",currentUser.id).select().single();if(error){showMessage("profileMessage",error.message,true);return}currentProfile=data;document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+artist;showMessage("profileMessage",t("profileSaved"))}
 async function loadLabelArtists(){
@@ -390,7 +411,7 @@ const [stats,pending,accounts,pendingTracks]=await Promise.all([db.rpc("zego_adm
 (pending.data||[]).forEach(item=>{const row=document.createElement("div");row.className="track";const info=document.createElement("div");info.className="track-info";const title=document.createElement("strong");title.textContent=(item.artist_name||item.email||item.user_id)+" — "+item.package_code;const details=document.createElement("small");details.textContent="TSh "+Number(item.amount_tsh||0).toLocaleString()+" · "+(item.payment_reference||"No reference");info.append(title,document.createElement("br"),details);const approve=document.createElement("button");approve.textContent=t("adminApprove");approve.onclick=()=>reviewAdminPackage(item.id,"approve");const reject=document.createElement("button");reject.className="danger";reject.textContent=t("adminReject");reject.onclick=()=>reviewAdminPackage(item.id,"reject");row.append(info,approve,reject);pendingList.appendChild(row)});if(!(pending.data||[]).length)pendingList.textContent=t("adminNoPending");
 const trackList=document.getElementById("adminPendingTracks");trackList.innerHTML="";const waitingTracks=pendingTracks.data||[];if(!waitingTracks.length)trackList.textContent=lang==="en"?"No music is waiting for approval.":"Hakuna nyimbo zinazosubiri kuidhinishwa.";
 for(const track of waitingTracks){const row=document.createElement("div");row.className="track";if(track.cover_path){const cover=document.createElement("img");cover.className="cover";cover.alt="Cover";const signed=await db.storage.from(BUCKET_NAME).createSignedUrl(track.cover_path,3600);if(!signed.error)cover.src=signed.data.signedUrl;row.appendChild(cover)}const info=document.createElement("div");info.className="track-info";const title=document.createElement("strong");title.textContent=(track.song_title||"Untitled")+" — "+(track.artist_name||"Artist");const details=document.createElement("small");details.textContent=(track.genre||"")+" · "+(track.status||"pending");info.append(title,document.createElement("br"),details);const previewButton=document.createElement("button");previewButton.className="secondary";previewButton.textContent=lang==="en"?"Play preview":"Sikiliza preview";previewButton.disabled=!track.preview_path;previewButton.onclick=()=>playTrack(track.preview_path,(track.song_title||"")+" — Preview");const approve=document.createElement("button");approve.textContent=lang==="en"?"Approve":"Idhinisha";approve.onclick=()=>reviewAdminTrack(track.id,"approve");const reject=document.createElement("button");reject.className="danger";reject.textContent=lang==="en"?"Reject":"Kataa";reject.onclick=()=>reviewAdminTrack(track.id,"reject");row.append(info,previewButton,approve,reject);trackList.appendChild(row)}
-artistList.innerHTML="";(accounts.data||[]).forEach(item=>{const row=document.createElement("div");row.className="track";const info=document.createElement("div");info.className="track-info";const title=document.createElement("strong");title.textContent=item.artist_name||"Artist";const details=document.createElement("small");details.textContent=(item.account_type||"artist")+" · "+(item.email||item.id);info.append(title,document.createElement("br"),details);row.append(info);artistList.appendChild(row)});if(!(accounts.data||[]).length)artistList.textContent=t("adminNoArtists");await loadAdminPurchases();await loadAdminReleasePurchases()
+artistList.innerHTML="";(accounts.data||[]).forEach(item=>{const row=document.createElement("div");row.className="track";const info=document.createElement("div");info.className="track-info";const title=document.createElement("strong");title.textContent=item.artist_name||"Artist";const details=document.createElement("small");details.textContent=(item.account_type||"artist")+" · "+(item.email||item.id);info.append(title,document.createElement("br"),details);row.append(info);artistList.appendChild(row)});if(!(accounts.data||[]).length)artistList.textContent=t("adminNoArtists");await loadAdminPurchases();await loadAdminReleasePurchases();await loadAdminRevenueSummary()
 }catch(e){notice.textContent=t("adminError")+": "+e.message;notice.className="notice error"}
 }
 async function reviewAdminPackage(id,decision){if(!confirm(lang==="en"?(decision==="approve"?"Approve this package request?":"Reject this package request?"):(decision==="approve"?"Uidhinishe ombi hili la kifurushi?":"Ukatae ombi hili la kifurushi?")))return;const {error}=await db.rpc("zego_admin_review_package",{p_subscription_id:id,p_decision:decision});if(error){showMessage("adminNotice",error.message,true);return}showMessage("adminNotice",decision==="approve"?t("adminApproved"):t("adminRejected"));await loadAdminDashboard()}
@@ -547,6 +568,39 @@ async function loadAdminReleasePurchases(){
  const list=document.getElementById("adminReleasePurchases");if(!list)return;list.textContent="Inapakia EP/Album payments...";
  try{const {data,error}=await db.rpc("zego_admin_pending_release_purchases");if(error)throw error;list.innerHTML="";if(!data||!data.length){list.textContent="Hakuna EP/Album payments zinazosubiri.";return}for(const item of data){const row=document.createElement("div");row.className="track";const info=document.createElement("div");info.className="track-info";const title=document.createElement("strong");title.textContent=(item.release_type||"").toUpperCase()+": "+item.release_title+" — "+item.artist_name;const details=document.createElement("small");details.textContent="TSh "+Number(item.amount_tsh).toLocaleString()+" | Reference: "+item.payment_reference;const buyer=document.createElement("small");buyer.textContent=item.buyer_id?"Buyer ID: "+item.buyer_id:"Guest: "+(item.guest_name||"Unknown")+" · "+(item.guest_email||"");info.append(title,document.createElement("br"),details,document.createElement("br"),buyer);const approve=document.createElement("button");approve.textContent="APPROVE PAYMENT";approve.onclick=()=>reviewReleasePurchase(item.purchase_id,"paid");const reject=document.createElement("button");reject.className="danger";reject.textContent="REJECT";reject.onclick=()=>reviewReleasePurchase(item.purchase_id,"rejected");row.append(info,approve,reject);list.appendChild(row)}}catch(e){list.textContent="EP/Album admin error: "+e.message}
 }
+async function loadArtistEarnings(){
+ const message=document.getElementById("artistEarningsMessage");
+ if(!currentUser){message.textContent="Ingia ili kuona mapato yako.";return;}
+ message.textContent="Inapakia mapato...";
+ try{
+  const {data,error}=await db.rpc("zego_my_release_earnings");
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  if(!result)throw new Error("Hakuna taarifa za mapato.");
+  document.getElementById("artistApprovedSales").textContent=Number(result.approved_sales||0).toLocaleString();
+  document.getElementById("artistGrossSales").textContent="TSh "+Number(result.gross_sales_tsh||0).toLocaleString();
+  document.getElementById("artistEarnings").textContent="TSh "+Number(result.artist_earnings_tsh||0).toLocaleString();
+  message.textContent="Mapato yamehesabiwa kutokana na mauzo ya EP/Album yaliyothibitishwa na Admin.";
+ }catch(error){message.textContent="Hitilafu ya mapato: "+error.message;}
+}
+
+async function loadAdminRevenueSummary(){
+ const message=document.getElementById("adminRevenueMessage");
+ if(!message)return;
+ message.textContent="Inapakia taarifa za mapato ya ZEGO...";
+ try{
+  const {data,error}=await db.rpc("zego_admin_release_revenue_summary");
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  if(!result)throw new Error("Hakuna taarifa za mapato.");
+  document.getElementById("adminReleaseSales").textContent=Number(result.approved_sales||0).toLocaleString();
+  document.getElementById("adminGrossRevenue").textContent="TSh "+Number(result.gross_sales_tsh||0).toLocaleString();
+  document.getElementById("adminArtistShare").textContent="TSh "+Number(result.artist_share_tsh||0).toLocaleString();
+  document.getElementById("adminZegoShare").textContent="TSh "+Number(result.zego_share_tsh||0).toLocaleString();
+  message.textContent="Mapato ya ZEGO yamehesabiwa kutokana na malipo ya EP/Album yaliyothibitishwa.";
+ }catch(error){message.textContent="Hitilafu: "+error.message;}
+}
+
 async function reviewReleasePurchase(id,action){if(!confirm(action==="paid"?"Umethibitisha malipo ya EP/Album?":"Ukatae ombi hili la EP/Album?"))return;try{const {data,error}=await db.rpc("zego_admin_review_release_purchase",{p_purchase_id:id,p_action:action});if(error)throw error;if(data!==true)throw new Error("Ombi halikubadilishwa.");alert(action==="paid"?"Malipo yamethibitishwa; EP/Album yote imefunguliwa kwa mnunuzi mwenye akaunti.":"Ombi limekataliwa.");await loadAdminReleasePurchases()}catch(e){alert("Review error: "+e.message)}}
 
 async function loadGuestReleaseDownloads(){
