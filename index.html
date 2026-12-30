@@ -78,6 +78,68 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .search-wrap{margin:12px 0}
 .search-wrap input{width:100%;box-sizing:border-box}
 .analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}.analytics-table{width:100%;border-collapse:collapse;margin:10px 0}.analytics-table th,.analytics-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left}.analytics-muted{color:#a9b6ad;font-size:12px}
+
+/* Compact, balanced layout across the entire platform */
+html{font-size:14px}
+body{font-size:14px;line-height:1.45}
+header{padding:13px 4%}
+.logo{font-size:22px;letter-spacing:1.5px}
+.container{width:94%;max-width:1040px;margin:22px auto}
+button{padding:9px 13px;font-size:13px;border-radius:6px;margin:3px}
+select,input{padding:10px;margin:6px 0 12px;font-size:14px}
+header select{padding:7px}
+label{font-size:13px}
+.hero{padding:48px 16px;border-radius:12px}
+.hero h1{font-size:clamp(30px,6vw,54px)}
+.section{padding:25px 0}
+.cards{gap:12px;grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
+.card,.panel{padding:16px;border-radius:10px}
+.card h3{margin-top:6px}
+p,small{line-height:1.45}
+nav{gap:6px;margin:15px 0}
+nav button{padding:8px 11px}
+.stat{font-size:23px}
+.track{padding:10px;margin:8px 0;gap:9px}
+.cover{width:76px;height:76px}
+.preview{width:128px;height:128px}
+.notice{padding:10px;margin:9px 0}
+.music-feature-block{margin:18px 0}
+.music-feature-card{padding:10px}
+.public-track{padding:12px;margin-bottom:12px;gap:12px}
+.public-track img{width:104px;height:104px}
+.public-info{min-width:125px}
+.public-info h3{font-size:16px}
+.full-price{font-size:16px}
+.player{padding:10px}
+.player button{min-width:66px}
+footer{padding:24px}
+.profile-photo-preview{width:96px;height:96px}
+.artist-grid{gap:10px}
+.artist-card{padding:10px}
+.artist-card img{width:72px;height:72px}
+.artist-detail{padding:13px;margin:13px 0}
+.artist-detail-head img{width:80px;height:80px}
+.analytics-grid{gap:10px}
+.analytics-table th,.analytics-table td{padding:8px}
+@media(max-width:600px){
+ header{padding:10px 3%;gap:8px;flex-wrap:wrap}
+ .logo{font-size:19px}
+ .container{width:94%;margin:16px auto}
+ .hero{padding:36px 13px}
+ .hero h1{font-size:clamp(27px,8vw,40px)}
+ .cards{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+ .card,.panel{padding:13px}
+ nav{gap:5px;margin:12px 0}
+ nav button{padding:7px 9px;font-size:12px}
+ .track{gap:8px}
+ .track-info{min-width:105px}
+ .public-track img{width:82px;height:82px}
+ .public-info{min-width:110px}
+ .music-feature-card button{width:100%}
+ .player{padding:8px}
+ .player-controls{gap:5px}
+ .player button{min-width:58px;padding:8px 10px}
+}
 </style>
 </head>
 <body>
