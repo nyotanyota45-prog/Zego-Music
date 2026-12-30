@@ -257,7 +257,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <p class="analytics-muted">Nchi za wageni hazitakisiwa kutoka IP. Zitaongezwa kupitia Google Analytics 4 ikiwa imeunganishwa na ridhaa inayohitajika.</p>
 <h3 data-t="adminPendingTitle">Package requests awaiting review</h3>
 <div id="adminPendingList"><p>Load dashboard to see requests.</p></div>
-<h3>Music Approval / Uhakiki wa Nyimbo</h3>
+<h3>FEATURED MUSIC — CHOOSE SONGS</h3><p>Chagua hadi nyimbo 4 zilizochapishwa ziwekwe kwenye Featured Music ya homepage.</p><button class="secondary" type="button" onclick="loadAdminFeaturedTracks()">Refresh Featured List</button><div id="adminFeaturedMessage" class="notice"></div><div id="adminFeaturedTracks"><p>Load featured tracks.</p></div><hr><h3>Music Approval / Uhakiki wa Nyimbo</h3>
 <p>Nyimbo mpya zitaonekana hapa mpaka Admin azikubali. / New uploads wait here for Admin approval.</p>
 <div id="adminPendingTracks"><p>Bonyeza Refresh Dashboard kuona nyimbo zinazosubiri.</p></div>
 <h3 data-t="adminArtistTitle">Registered artists and labels</h3>
@@ -814,6 +814,18 @@ let reason=null;if(action==="reject"){reason=prompt(lang==="en"?"Enter the reaso
 const question=lang==="en"?(action==="approve"?"Approve this song?":"Reject this song?"):(action==="approve"?"Uidhinishe wimbo huu?":"Ukatae wimbo huu?");if(!confirm(question))return;const {data,error}=await db.rpc("zego_admin_review_track",{p_track_id:id,p_action:action,p_rejection_reason:reason});if(error){showMessage("adminNotice",error.message,true);return}if(data!==true){showMessage("adminNotice",lang==="en"?"The song was not updated. Check that it is still pending.":"Wimbo haukubadilishwa. Hakikisha bado unasubiri approval.",true);return}showMessage("adminNotice",action==="approve"?(lang==="en"?"Song approved.":"Wimbo umeidhinishwa."):(lang==="en"?"Song rejected.":"Wimbo umekataliwa."));await loadAdminDashboard();await loadPublicTracks()
 }
 
+async function loadAdminFeaturedTracks(){
+ const host=document.getElementById("adminFeaturedTracks"),message=document.getElementById("adminFeaturedMessage");if(!host)return;
+ host.textContent=lang==="en"?"Loading published songs...":"Inapakia nyimbo zilizochapishwa...";
+ try{const {data,error}=await db.rpc("zego_admin_featured_candidates");if(error)throw error;host.innerHTML="";const rows=data||[];if(!rows.length){host.textContent=lang==="en"?"No published songs with previews are available.":"Hakuna nyimbo zilizochapishwa zenye preview.";return}
+ const count=rows.filter(x=>x.is_featured).length;const summary=document.createElement("p");summary.textContent=(lang==="en"?"Selected: ":"Zilizochaguliwa: ")+count+"/4";host.appendChild(summary);
+ rows.forEach(track=>{const row=document.createElement("div");row.className="track";if(track.cover_path){const img=document.createElement("img");img.className="cover";img.alt="Cover";db.storage.from(BUCKET_NAME).createSignedUrl(track.cover_path,3600).then(r=>{if(!r.error)img.src=r.data.signedUrl});row.appendChild(img)}
+ const info=document.createElement("div");info.className="track-info";const title=document.createElement("strong");title.textContent=(track.song_title||"Untitled")+" — "+(track.artist_name||"Artist");const details=document.createElement("small");details.textContent=(track.genre||"")+" · "+(track.is_featured?"Featured":"Published");info.append(title,document.createElement("br"),details);
+ const action=document.createElement("button");action.className=track.is_featured?"danger":"";action.textContent=track.is_featured?(lang==="en"?"Remove Featured":"Ondoa Featured"):(lang==="en"?"Set as Featured":"Weka Featured");action.disabled=!track.is_featured&&count>=4;
+ action.onclick=async()=>{action.disabled=true;try{const result=await db.rpc("zego_admin_set_featured",{p_track_id:track.id,p_featured:!track.is_featured});if(result.error)throw result.error;if(result.data!==true)throw new Error("No change made");if(message)message.textContent=track.is_featured?"Removed from Featured.":"Added to Featured.";await loadAdminFeaturedTracks();await loadPublicTracks()}catch(e){if(message)message.textContent="Featured update failed: "+e.message;action.disabled=false}};
+ row.append(info,action);host.appendChild(row)});
+ }catch(e){host.textContent="Featured loading error: "+e.message}
+}
 function safeName(name){return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,80)}
 async function validateCover(file){
 if(!file)return {valid:false,message:t("imageOnly")};if(!["image/jpeg","image/png"].includes(file.type))return {valid:false,message:t("imageOnly")};if(file.size>10*1024*1024)return {valid:false,message:t("coverSize")};const url=URL.createObjectURL(file);
@@ -983,10 +995,8 @@ function renderMusicHighlights(featured,trending){
  render(trendingBox,trending,lang==="sw"?"Trending itaonekana baada ya preview kusikilizwa.":"Trending will appear after previews are played.",true);
 }
 async function loadMusicHighlights(tracks){
- const eligible=(tracks||[]).filter(x=>x.preview_path&&!x.release_id);
- renderMusicHighlights(eligible.slice(0,4),[]);
- try{const {data,error}=await db.rpc("zego_get_trending_tracks");if(error)throw error;renderMusicHighlights(eligible.slice(0,4),data||[])}
- catch(e){const box=document.getElementById("trendingMusicGrid");if(box)box.textContent=(lang==="sw"?"Trending itawashwa baada ya SQL setup kukamilika: ":"Trending will be enabled after SQL setup: ")+e.message}
+ try{const [f,t]=await Promise.all([db.rpc("zego_get_featured_tracks"),db.rpc("zego_get_trending_tracks")]);if(f.error)throw f.error;renderMusicHighlights(f.data||[],t.error?[]:(t.data||[]));if(t.error){const box=document.getElementById("trendingMusicGrid");if(box)box.textContent="Trending setup: "+t.error.message}}
+ catch(e){const box=document.getElementById("featuredMusicGrid");if(box)box.textContent="Could not load Featured: "+e.message}
 }
 async function loadPublicTracks(){
 loadPublicArtistProfiles();
