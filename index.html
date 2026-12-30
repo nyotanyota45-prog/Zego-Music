@@ -179,6 +179,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <button onclick="openTab('library',this)" data-t="library">Maktaba</button>
 <button onclick="openTab('streams',this)" data-t="streams">Streams</button>
 <button onclick="openTab('earnings',this)" data-t="earnings">Mapato</button>
+<button onclick="openTab('referralTab',this)">Referral Wallet</button>
 <button onclick="openTab('withdrawals',this)" data-t="withdrawals">Malipo</button>
 <button onclick="openTab('purchases',this)" data-t="purchases">Manunuzi Yangu</button>
 <button id="notificationsNav" onclick="openTab('notificationsTab',this)" data-t="notifications">Taarifa <span id="notificationBadge" class="badge hidden">0</span></button>
@@ -260,6 +261,10 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <p>Malipo ya EP/Album nzima. Thibitisha baada ya kuhakiki kumbukumbu ya malipo.</p>
 <button class="secondary" onclick="loadAdminReleasePurchases()">Refresh EP/Album Payments</button>
 <div id="adminReleasePurchases"><p>Hakuna taarifa zilizopakiwa bado.</p></div>
+<hr>
+<h3>REFERRAL WITHDRAWAL REQUESTS / MAOMBI YA ZAWADI</h3>
+<button class="secondary" type="button" onclick="loadAdminReferralWithdrawals()">Refresh Referral Requests</button>
+<div id="adminReferralWithdrawals">Bonyeza Refresh kuona maombi.</div>
 <hr>
 <h3>ZEGO REVENUE — MAPATO YA MKURUGENZI</h3>
 <p>Mgao wa ZEGO ni 30%, na mgao wa wasanii ni 70% ya mauzo ya EP/Album yaliyothibitishwa. Hesabu hizi ni kabla ya ada za miamala na gharama nyingine.</p>
@@ -363,6 +368,27 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 </div>
 <div id="artistEarningsMessage" class="notice"></div>
 </div>
+<div id="referralTab" class="tab panel hidden">
+<h2>ZEGO REFERRAL WALLET</h2>
+<p>Alika wasanii wapya kwa link yako. Zawadi huongezwa baada ya malipo ya Solo TSh 30,000 kuthibitishwa na ZEGO.</p>
+<div class="cards">
+ <div class="card"><small>Salio linalopatikana</small><div class="stat" id="referralBalance">TSh 0</div></div>
+ <div class="card"><small>Referrals zilizolipiwa na kuthibitishwa</small><div class="stat" id="referralCount">0</div></div>
+ <div class="card"><small>Hali ya Ambassador</small><div class="stat" id="referralRank">Starter</div></div>
+</div>
+<label>Referral link yako</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="referralLink" readonly style="flex:1;min-width:220px"><button type="button" onclick="copyReferralLink()">Nakili link</button></div>
+<p id="referralMessage" class="notice"></p>
+<h3>Omba kutoa zawadi</h3>
+<p>Kiwango cha chini ni TSh 25,000. Ombi litakaguliwa na ZEGO. Malipo halisi yatafanyika baada ya njia ya malipo kuthibitishwa.</p>
+<label>Namba ya simu ya kupokea malipo</label><input id="referralPayoutPhone" type="tel" placeholder="Mfano: 07XXXXXXXX">
+<label>Mtandao wa simu</label><select id="referralPayoutNetwork"><option value="M-Pesa">M-Pesa</option><option value="Airtel Money">Airtel Money</option><option value="Tigo Pesa">Tigo Pesa</option><option value="HaloPesa">HaloPesa</option><option value="Other">Other</option></select>
+<label>Kiasi cha kuomba (TSh)</label><input id="referralPayoutAmount" type="number" min="25000" step="1000" placeholder="25000">
+<button type="button" onclick="requestReferralWithdrawal()">Tuma ombi la kutoa pesa</button>
+<h3>Historia ya referrals</h3><div id="referralHistory">Bonyeza Refresh kuona taarifa.</div>
+<h3>Historia ya maombi ya malipo</h3><div id="referralWithdrawHistory">Hakuna maombi yaliyopakiwa.</div>
+<button class="secondary" type="button" onclick="loadReferralWallet()">Refresh Referral Wallet</button>
+</div>
 <div id="withdrawals" class="tab panel hidden">
 <h2 data-t="withdrawals">Malipo</h2><p data-t="withdrawalsNote">Huduma ya kutoa fedha bado haijaunganishwa.</p>
 <p><strong>Kiwango cha chini cha kutoa fedha: TSh 100,000.</strong></p>
@@ -390,6 +416,8 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_oyB-X_eCQSqQ5u-oTkTP7Q_pDoE3M2V";
 const BUCKET_NAME="music-files";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentUser=null,currentProfile=null,lang="sw",authMode="login";
+const zegoReferralCodeFromUrl=(new URLSearchParams(window.location.search).get("ref")||"").trim().toUpperCase();
+if(/^[A-Z0-9]{6,20}$/.test(zegoReferralCodeFromUrl))localStorage.setItem("zego-referral-code",zegoReferralCodeFromUrl);
 let publicArtistCache=[];
 let passwordRecoveryMode=window.location.hash.includes("type=recovery") || new URLSearchParams(window.location.search).has("code");
 db.auth.onAuthStateChange((event, session)=>{
@@ -455,7 +483,7 @@ function updateSwitchText(){const el=document.getElementById("switchText");el.in
 async function submitAuth(){
 const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value,button=document.getElementById("authButton");
 if(!email||!password){showMessage("message",t("fillFields"),true);return}button.disabled=true;button.textContent=t("wait");
-try{let result;if(authMode==="signup"){const fullName=document.getElementById("fullName").value.trim(),artist=document.getElementById("artistName").value.trim();if(!fullName||!artist)throw new Error(t("fillFields"));result=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{full_name:fullName,artist_name:artist,account_type:document.getElementById("accountType").value,selected_package:document.getElementById("packageName").value}}});if(result.error)throw result.error;if(result.data.session)await enterDashboard(result.data.user);else showMessage("message",t("signupSuccess"))}else{result=await db.auth.signInWithPassword({email,password});if(result.error)throw result.error;await enterDashboard(result.data.user)}}catch(error){showMessage("message",error.message||t("loginError"),true)}finally{button.disabled=false;button.textContent=authMode==="signup"?t("create"):t("login")}
+try{let result;if(authMode==="signup"){const fullName=document.getElementById("fullName").value.trim(),artist=document.getElementById("artistName").value.trim();if(!fullName||!artist)throw new Error(t("fillFields"));result=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{full_name:fullName,artist_name:artist,account_type:document.getElementById("accountType").value,selected_package:document.getElementById("packageName").value,zego_referral_code:localStorage.getItem("zego-referral-code")||null}}});if(result.error)throw result.error;if(result.data.session)await enterDashboard(result.data.user);else showMessage("message",t("signupSuccess"))}else{result=await db.auth.signInWithPassword({email,password});if(result.error)throw result.error;await enterDashboard(result.data.user)}}catch(error){showMessage("message",error.message||t("loginError"),true)}finally{button.disabled=false;button.textContent=authMode==="signup"?t("create"):t("login")}
 }
 async function forgotPassword(){const email=document.getElementById("email").value.trim();if(!email){showMessage("message",t("fillFields"),true);return}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)showMessage("message",error.message,true);else showMessage("message",t("resetSent"))}
 async function updateNewPassword(){
@@ -465,10 +493,10 @@ try{const {error}=await db.auth.updateUser({password});if(error)throw error;pass
 async function enterDashboard(user){
 currentUser=user;let {data:profile,error}=await db.from("artist_profiles").select("*").eq("id",user.id).maybeSingle();if(error)throw error;
 if(!profile){const metadata=user.user_metadata||{};const created=await db.from("artist_profiles").insert({id:user.id,artist_name:metadata.artist_name||metadata.full_name||"Artist",account_type:metadata.account_type||"artist"}).select().single();if(created.error)throw created.error;profile=created.data}
-currentProfile=profile;let adminCheck=await db.from("zego_admins").select("user_id").eq("user_id",user.id).maybeSingle();const isAdmin=!adminCheck.error&&!!adminCheck.data;document.getElementById("adminNav").classList.toggle("hidden",!isAdmin);document.getElementById("home").classList.add("hidden");document.getElementById("authArea").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+profile.artist_name;document.getElementById("profileArtist").value=profile.artist_name;document.getElementById("profileType").value=profile.account_type;loadProfilePhotoPreview(profile);const isLabel=String(profile.account_type||"").toLowerCase()==="label";document.getElementById("labelNav").classList.toggle("hidden",!isLabel);document.getElementById("labelUploadArtistWrap").classList.toggle("hidden",!isLabel);openTab("overview",document.querySelector("nav button"));await loadLibrary();await zegoLoadPackage();await refreshNotificationBadge();if(isLabel)await loadLabelArtists()
+currentProfile=profile;let adminCheck=await db.from("zego_admins").select("user_id").eq("user_id",user.id).maybeSingle();const isAdmin=!adminCheck.error&&!!adminCheck.data;document.getElementById("adminNav").classList.toggle("hidden",!isAdmin);document.getElementById("home").classList.add("hidden");document.getElementById("authArea").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");document.getElementById("welcome").textContent=(lang==="sw"?"Karibu, ":"Welcome, ")+profile.artist_name;document.getElementById("profileArtist").value=profile.artist_name;document.getElementById("profileType").value=profile.account_type;loadProfilePhotoPreview(profile);const isLabel=String(profile.account_type||"").toLowerCase()==="label";document.getElementById("labelNav").classList.toggle("hidden",!isLabel);document.getElementById("labelUploadArtistWrap").classList.toggle("hidden",!isLabel);openTab("overview",document.querySelector("nav button"));await loadLibrary();await zegoLoadPackage();await refreshNotificationBadge();await loadReferralWallet();if(isLabel)await loadLabelArtists()
 }
 function openTab(name,button){
-zegoRecordPageView("/dashboard/"+name);document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));document.getElementById(name).classList.remove("hidden");document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));if(button)button.classList.add("active");if(name==="library")loadLibrary();if(name==="profile")refreshArtistProfileStatus();if(name==="labelArtists")loadLabelArtists();if(name==="adminPanel")loadAdminDashboard();if(name==="earnings")loadArtistEarnings();if(name==="purchases"){loadMyPurchases();loadMyReleasePurchases()}if(name==="notificationsTab")loadNotifications();
+zegoRecordPageView("/dashboard/"+name);document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));document.getElementById(name).classList.remove("hidden");document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));if(button)button.classList.add("active");if(name==="library")loadLibrary();if(name==="profile")refreshArtistProfileStatus();if(name==="labelArtists")loadLabelArtists();if(name==="adminPanel")loadAdminDashboard();if(name==="earnings")loadArtistEarnings();if(name==="referralTab")loadReferralWallet();if(name==="purchases"){loadMyPurchases();loadMyReleasePurchases()}if(name==="notificationsTab")loadNotifications();
 }
 async function refreshArtistProfileStatus(){
  if(!currentUser)return;const {data,error}=await db.from("artist_profiles").select("id,artist_name,profile_image_path,is_verified,account_type").eq("id",currentUser.id).maybeSingle();
@@ -657,7 +685,9 @@ async function loadPublicArtistProfiles(){
  box.innerHTML="";
  try{
   const {data,error}=await db.rpc("zego_public_artist_profiles");if(error)throw error;
-  publicArtistCache=data||[];
+  const {data:goldData,error:goldError}=await db.rpc("zego_public_gold_ambassador_profiles");if(goldError)throw goldError;
+  const goldIds=new Set((goldData||[]).map(x=>String(x.id)));
+  publicArtistCache=(data||[]).map(a=>({...a,is_gold_ambassador:goldIds.has(String(a.id))}));
   publicArtistCache.forEach(a=>{
    const card=document.createElement("div");card.className="artist-card";
    const open=document.createElement("button");open.type="button";open.className="artist-open";open.setAttribute("aria-label","Fungua profile ya "+(a.artist_name||"msanii"));
@@ -666,13 +696,14 @@ async function loadPublicArtistProfiles(){
    else img.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23202a23'/%3E%3Ccircle cx='50' cy='38' r='18' fill='%23899b8d'/%3E%3Cpath d='M15 95c3-23 17-34 35-34s32 11 35 34' fill='%23899b8d'/%3E%3C/svg%3E";
    const name=document.createElement("strong");name.textContent=a.artist_name||"ZEGO Artist";
    if(a.is_verified){const tick=document.createElement("span");tick.className="verified-tick";tick.textContent="✓";tick.title="Verified Artist";tick.setAttribute("aria-label","Verified");name.appendChild(tick)}
+   if(a.is_gold_ambassador){const tick=document.createElement("span");tick.className="verified-tick";tick.textContent="✓";tick.title="ZEGO Gold Ambassador reward badge";tick.setAttribute("aria-label","Gold Ambassador");name.appendChild(tick)}
    const hint=document.createElement("small");hint.textContent=lang==="en"?"View artist profile":"Gusa kuona profile";hint.style.display="block";hint.style.color="#a9b6ad";hint.style.marginTop="5px";
-   open.append(img,name,hint);open.onclick=()=>openArtistProfile(a.id,a.artist_name,a.profile_image_path,a.is_verified);
+   open.append(img,name,hint);open.onclick=()=>openArtistProfile(a.id,a.artist_name,a.profile_image_path,a.is_verified,a.is_gold_ambassador);
    card.appendChild(open);box.appendChild(card);
   });
  }catch(e){box.textContent="Wasifu wa wasanii haujapatikana: "+e.message}
 }
-async function openArtistProfile(artistId,artistName,imagePath,isVerified){
+async function openArtistProfile(artistId,artistName,imagePath,isVerified,isGoldAmbassador=false){
  zegoRecordPageView("/artist/"+String(artistId));
  const detail=document.getElementById("publicArtistDetail"),grid=document.getElementById("publicArtistProfiles"),music=document.getElementById("publicMusicList"),search=document.querySelector(".search-wrap");
  if(!detail)return;
@@ -684,6 +715,7 @@ async function openArtistProfile(artistId,artistName,imagePath,isVerified){
  if(imagePath){const u=db.storage.from("artist-photos").getPublicUrl(imagePath);img.src=u.data.publicUrl}else img.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23202a23'/%3E%3Ccircle cx='50' cy='38' r='18' fill='%23899b8d'/%3E%3Cpath d='M15 95c3-23 17-34 35-34s32 11 35 34' fill='%23899b8d'/%3E%3C/svg%3E";
  const title=document.createElement("h2");title.textContent=artistName||"ZEGO Artist";title.style.margin="0";
  if(isVerified){const tick=document.createElement("span");tick.className="verified-tick";tick.textContent="✓";tick.title="Verified Artist";title.appendChild(tick)}
+ if(isGoldAmbassador){const tick=document.createElement("span");tick.className="verified-tick";tick.textContent="✓";tick.title="ZEGO Gold Ambassador reward badge";title.appendChild(tick)}
  head.append(img,title);detail.appendChild(head);
  const sub=document.createElement("p");sub.textContent=lang==="en"?"Music released by this artist":"Kazi za muziki zilizowekwa na msanii huyu";detail.appendChild(sub);
  const songsTitle=document.createElement("h3");songsTitle.textContent=lang==="en"?"Songs":"Nyimbo";detail.appendChild(songsTitle);
@@ -874,6 +906,21 @@ const rejected=await db.from("artist_subscriptions").select("id").eq("user_id",c
 }
 async function zegoRequestPackage(){if(!currentUser)return;const button=document.getElementById("zegoRequestButton"),code=document.getElementById("zegoPackageChoice").value,pkg=ZEGO_PACKAGES[code];if(!pkg)return;button.disabled=true;try{const {error}=await db.from("artist_subscriptions").insert({user_id:currentUser.id,package_code:code,amount_tsh:pkg.amount,payment_reference:document.getElementById("zegoPaymentReference").value.trim()||null,status:"pending"});if(error)throw error;document.getElementById("zegoPaymentReference").value="";document.getElementById("zegoPackageMessage").textContent=t("packageRequestSent");await zegoLoadPackage()}catch(e){document.getElementById("zegoPackageMessage").textContent="Hitilafu: "+e.message;button.disabled=false}
 }
+
+
+/* ZEGO REFERRAL WALLET — database credits rewards only after verified Solo approval. */
+function zegoMoney(value){return "TSh "+Number(value||0).toLocaleString("en-US")}
+async function copyReferralLink(){const input=document.getElementById("referralLink");if(!input?.value)return;try{await navigator.clipboard.writeText(input.value);showMessage("referralMessage",lang==="sw"?"Referral link imenakiliwa.":"Referral link copied.")}catch(e){input.select();document.execCommand("copy");showMessage("referralMessage",lang==="sw"?"Referral link imenakiliwa.":"Referral link copied.")}}
+async function loadReferralWallet(){
+ if(!currentUser)return;const history=document.getElementById("referralHistory");if(!history)return;history.textContent=lang==="sw"?"Inapakia taarifa...":"Loading referral wallet...";
+ try{const {data,error}=await db.rpc("zego_referral_dashboard");if(error)throw error;const d=data||{};const code=d.referral_code||"";const base=window.location.origin+window.location.pathname;document.getElementById("referralLink").value=code?base+"?ref="+encodeURIComponent(code):"";document.getElementById("referralBalance").textContent=zegoMoney(d.available_balance);document.getElementById("referralCount").textContent=String(d.verified_referrals||0);let rank="Starter";const n=Number(d.verified_referrals||0);if(n>=50)rank="Gold Ambassador ✓";else if(n>=25)rank="Platinum Ambassador";else if(n>=10)rank="Silver Ambassador";else if(n>=5)rank="ZEGO Promoter";document.getElementById("referralRank").textContent=rank;
+ history.innerHTML="";const rows=d.referrals||[];if(!rows.length){history.textContent=lang==="sw"?"Bado hakuna referral iliyothibitishwa.":"No verified referrals yet."}else rows.forEach(x=>{const row=document.createElement("div");row.className="track";const info=document.createElement("div");info.className="track-info";const strong=document.createElement("strong");strong.textContent=x.artist_name||"ZEGO Artist";const small=document.createElement("small");small.textContent=new Date(x.created_at).toLocaleDateString();const amount=document.createElement("strong");amount.textContent=zegoMoney(x.amount_tsh);info.append(strong,document.createElement("br"),small);row.append(info,amount);history.appendChild(row)});
+ const wh=document.getElementById("referralWithdrawHistory");wh.innerHTML="";const requests=d.withdrawals||[];if(!requests.length){wh.textContent=lang==="sw"?"Bado hujaomba kutoa zawadi.":"No withdrawal requests yet."}else requests.forEach(x=>{const row=document.createElement("div");row.className="track";const info=document.createElement("div");info.className="track-info";info.textContent=zegoMoney(x.amount_tsh)+" · "+(x.network||"")+" · "+(x.status||"pending");const date=document.createElement("small");date.textContent=new Date(x.created_at).toLocaleString();row.append(info,date);wh.appendChild(row)});
+ }catch(e){history.textContent=(lang==="sw"?"Hitilafu ya Referral Wallet: ":"Referral Wallet error: ")+e.message}
+}
+async function requestReferralWithdrawal(){if(!currentUser)return;const amount=Number(document.getElementById("referralPayoutAmount").value),phone=document.getElementById("referralPayoutPhone").value.trim(),network=document.getElementById("referralPayoutNetwork").value;if(!Number.isInteger(amount)||amount<25000){showMessage("referralMessage",lang==="sw"?"Kiasi cha chini ni TSh 25,000.":"Minimum withdrawal is TSh 25,000.",true);return}if(!/^\\+?[0-9 ]{9,16}$/.test(phone)){showMessage("referralMessage",lang==="sw"?"Weka namba sahihi ya simu.":"Enter a valid phone number.",true);return}const button=document.querySelector('#referralTab button[onclick="requestReferralWithdrawal()"]');button.disabled=true;try{const {data,error}=await db.rpc("zego_request_referral_withdrawal",{p_amount_tsh:amount,p_phone:phone,p_network:network});if(error)throw error;document.getElementById("referralPayoutAmount").value="";showMessage("referralMessage",lang==="sw"?"Ombi limetumwa. Litasubiri uhakiki wa ZEGO.":"Request submitted and is awaiting ZEGO review.");await loadReferralWallet()}catch(e){showMessage("referralMessage",e.message,true)}finally{button.disabled=false}}
+async function loadAdminReferralWithdrawals(){const box=document.getElementById("adminReferralWithdrawals");if(!box)return;box.textContent="Loading...";try{const {data,error}=await db.rpc("zego_admin_referral_withdrawals");if(error)throw error;box.innerHTML="";if(!data?.length){box.textContent="Hakuna maombi ya kutoa zawadi.";return}data.forEach(x=>{const row=document.createElement("div");row.className="track";const info=document.createElement("div");info.className="track-info";const title=document.createElement("strong");title.textContent=(x.artist_name||"Promoter")+" · "+zegoMoney(x.amount_tsh);const detail=document.createElement("small");detail.textContent=(x.phone||"")+" · "+(x.network||"")+" · "+x.status;info.append(title,document.createElement("br"),detail);row.append(info);if(x.status==="pending"){const approve=document.createElement("button");approve.textContent="Approve";approve.onclick=()=>reviewReferralWithdrawal(x.id,"approve");const reject=document.createElement("button");reject.className="secondary";reject.textContent="Reject";reject.onclick=()=>reviewReferralWithdrawal(x.id,"reject");row.append(approve,reject)}else if(x.status==="approved"){const paid=document.createElement("button");paid.textContent="Mark as Paid";paid.onclick=()=>{const ref=prompt("Weka payment reference baada ya kutuma malipo:");if(ref)reviewReferralWithdrawal(x.id,"paid",ref)};row.append(paid)}box.appendChild(row)})}catch(e){box.textContent="Admin referral error: "+e.message}}
+async function reviewReferralWithdrawal(id,decision,reference=null){if(!confirm("Una uhakika?"))return;const {error}=await db.rpc("zego_admin_review_referral_withdrawal",{p_withdrawal_id:id,p_decision:decision,p_payment_reference:reference});if(error){alert(error.message);return}await loadAdminReferralWithdrawals()}
 
 const savedLanguage=localStorage.getItem("zego-language");
 setLanguage(savedLanguage==="en"?"en":"sw");
