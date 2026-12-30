@@ -383,6 +383,11 @@ footer{padding:24px}
  <div class="card"><small>ZEGO / Mkurugenzi — 30%</small><div class="stat" id="adminZegoShare">TSh 0</div></div>
 </div>
 <div id="adminRevenueMessage" class="notice"></div>
+<hr>
+<h3>ZEGO ADMIN ACTIVITY LOG / HISTORIA YA MATENDO</h3>
+<p class="analytics-muted">Rekodi za maamuzi muhimu yaliyofanywa na Admin.</p>
+<button class="secondary" type="button" onclick="loadAdminActivityLogs()">Refresh Activity Log</button>
+<div id="adminActivityLogs"><p>Bonyeza Refresh kuona rekodi.</p></div>
 </div>
 
 <div id="notificationsTab" class="tab panel hidden">
@@ -906,10 +911,10 @@ tick.onclick=async()=>{if(!item.id){alert("ID ya msanii haijapatikana. Refresh A
 row.appendChild(tick);artistList.appendChild(row)});if(!(accounts.data||[]).length)artistList.textContent=t("adminNoArtists");await loadAdminPurchases();await loadAdminReleasePurchases();await loadAdminRevenueSummary()
 }catch(e){notice.textContent=t("adminError")+": "+e.message;notice.className="notice error"}
 }
-async function reviewAdminPackage(id,decision){if(!confirm(lang==="en"?(decision==="approve"?"Approve this package request?":"Reject this package request?"):(decision==="approve"?"Uidhinishe ombi hili la kifurushi?":"Ukatae ombi hili la kifurushi?")))return;const {error}=await db.rpc("zego_admin_review_package",{p_subscription_id:id,p_decision:decision});if(error){showMessage("adminNotice",error.message,true);return}showMessage("adminNotice",decision==="approve"?t("adminApproved"):t("adminRejected"));await loadAdminDashboard()}
+async function reviewAdminPackage(id,decision){if(!confirm(lang==="en"?(decision==="approve"?"Approve this package request?":"Reject this package request?"):(decision==="approve"?"Uidhinishe ombi hili la kifurushi?":"Ukatae ombi hili la kifurushi?")))return;const {error}=await db.rpc("zego_admin_review_package",{p_subscription_id:id,p_decision:decision});if(error){showMessage("adminNotice",error.message,true);return}showMessage("adminNotice",decision==="approve"?t("adminApproved"):t("adminRejected"));await zegoLogAdminActivity("package_"+decision,"Subscription ID: "+id);await loadAdminDashboard()}
 async function reviewAdminTrack(id,action){
 let reason=null;if(action==="reject"){reason=prompt(lang==="en"?"Enter the reason for rejecting this song:":"Andika sababu ya kuukataa wimbo huu:");if(reason===null)return;reason=reason.trim();if(!reason){alert(lang==="en"?"A rejection reason is required.":"Lazima uandike sababu ya kukataa.");return}}
-const question=lang==="en"?(action==="approve"?"Approve this song?":"Reject this song?"):(action==="approve"?"Uidhinishe wimbo huu?":"Ukatae wimbo huu?");if(!confirm(question))return;const {data,error}=await db.rpc("zego_admin_review_track",{p_track_id:id,p_action:action,p_rejection_reason:reason});if(error){showMessage("adminNotice",error.message,true);return}if(data!==true){showMessage("adminNotice",lang==="en"?"The song was not updated. Check that it is still pending.":"Wimbo haukubadilishwa. Hakikisha bado unasubiri approval.",true);return}showMessage("adminNotice",action==="approve"?(lang==="en"?"Song approved.":"Wimbo umeidhinishwa."):(lang==="en"?"Song rejected.":"Wimbo umekataliwa."));await loadAdminDashboard();await loadPublicTracks()
+const question=lang==="en"?(action==="approve"?"Approve this song?":"Reject this song?"):(action==="approve"?"Uidhinishe wimbo huu?":"Ukatae wimbo huu?");if(!confirm(question))return;const {data,error}=await db.rpc("zego_admin_review_track",{p_track_id:id,p_action:action,p_rejection_reason:reason});if(error){showMessage("adminNotice",error.message,true);return}if(data!==true){showMessage("adminNotice",lang==="en"?"The song was not updated. Check that it is still pending.":"Wimbo haukubadilishwa. Hakikisha bado unasubiri approval.",true);return}showMessage("adminNotice",action==="approve"?(lang==="en"?"Song approved.":"Wimbo umeidhinishwa."):(lang==="en"?"Song rejected.":"Wimbo umekataliwa."));await zegoLogAdminActivity("track_"+action,"Track ID: "+id);await loadAdminDashboard();await loadPublicTracks()
 }
 
 async function loadAdminFeaturedTracks(){
@@ -1233,6 +1238,27 @@ async function loadNotifications(){
 }
 async function markAllNotificationsRead(){if(!currentUser)return;const {error}=await db.from("zego_notifications").update({is_read:true}).eq("user_id",currentUser.id).eq("is_read",false);if(error){alert(error.message);return}await loadNotifications()}
 
+async function zegoLogAdminActivity(action,details=""){
+ try{await db.rpc("zego_admin_log_activity",{p_action:action,p_details:details})}
+ catch(e){console.warn("Admin activity log failed:",e.message)}
+}
+async function loadAdminActivityLogs(){
+ const box=document.getElementById("adminActivityLogs");if(!box)return;
+ box.textContent="Inapakia rekodi...";
+ try{
+  const {data,error}=await db.rpc("zego_admin_get_activity_logs",{p_limit:100});if(error)throw error;
+  box.innerHTML="";
+  if(!data||!data.length){box.textContent="Bado hakuna rekodi za Admin.";return}
+  data.forEach(item=>{
+   const row=document.createElement("div");row.className="track";
+   const info=document.createElement("div");info.className="track-info";
+   const title=document.createElement("strong");title.textContent=item.action||"Admin activity";
+   const detail=document.createElement("small");detail.textContent=(item.details||"")+(item.admin_user_id?" · Admin ID: "+item.admin_user_id:"");
+   const date=document.createElement("small");date.textContent=new Date(item.created_at).toLocaleString(lang==="sw"?"sw-TZ":"en-GB");
+   info.append(title,document.createElement("br"),detail,document.createElement("br"),date);row.appendChild(info);box.appendChild(row);
+  });
+ }catch(e){box.textContent="Activity log error: "+e.message}
+}
 async function logout(){stopCurrent();const {error}=await db.auth.signOut();if(error){alert(error.message);return}currentUser=null;currentProfile=null;goHome()}
 async function restoreSession(){if(passwordRecoveryMode){showAuth("login");document.getElementById("resetPasswordFields").classList.remove("hidden");return}const {data,error}=await db.auth.getSession();if(error)return;if(data.session){try{await enterDashboard(data.session.user)}catch(e){showAuth("login");showMessage("message",e.message,true)}}}
 
