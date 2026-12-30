@@ -195,15 +195,6 @@ footer{padding:24px}
 <div class="card"><h3>Direct To Fan</h3><p data-t="fanText">Muziki kwa mashabiki.</p></div>
 </div>
 </section>
-<section class="section">
-<h2 data-t="packages">Packages</h2>
-<div class="cards">
-<div class="card"><h3>Solo</h3><h2>TSh 30,000</h2><p data-t="annual">Kwa mwaka.</p></div>
-<div class="card"><h3>Label Starter</h3><h2>TSh 100,000</h2><p data-t="annual">Kwa mwaka.</p></div>
-<div class="card"><h3>Label Pro</h3><h2>TSh 180,000</h2><p data-t="annual">Kwa mwaka.</p></div>
-<div class="card"><h3>Enterprise</h3><h2>TSh 300,000</h2><p data-t="annual">Kwa mwaka.</p></div>
-</div>
-</section>
 </main>
 
 <section id="authArea" class="container hidden">
@@ -224,8 +215,6 @@ footer{padding:24px}
 <input id="artistName" placeholder="Artist / Label Name">
 <label data-t="accountType">Aina ya akaunti</label>
 <select id="accountType"><option value="artist">Artist</option><option value="label">Label</option></select>
-<label data-t="package">Package</label>
-<select id="packageName"><option>Solo</option><option>Label Starter</option><option>Label Pro</option><option>Enterprise</option></select>
 </div>
 <label>Email</label>
 <input id="email" type="email" placeholder="Email address">
@@ -763,7 +752,7 @@ function updateSwitchText(){const el=document.getElementById("switchText");el.in
 async function submitAuth(){
 const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value,button=document.getElementById("authButton");
 if(!email||!password){showMessage("message",t("fillFields"),true);return}button.disabled=true;button.textContent=t("wait");
-try{let result;if(authMode==="signup"){const fullName=document.getElementById("fullName").value.trim(),artist=document.getElementById("artistName").value.trim();if(!fullName||!artist)throw new Error(t("fillFields"));result=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{full_name:fullName,artist_name:artist,account_type:document.getElementById("accountType").value,selected_package:document.getElementById("packageName").value,zego_referral_code:localStorage.getItem("zego-referral-code")||null}}});if(result.error)throw result.error;localStorage.removeItem("zego-referral-code");if(result.data.session)await enterDashboard(result.data.user);else showMessage("message",t("signupSuccess"))}else{result=await db.auth.signInWithPassword({email,password});if(result.error)throw result.error;await enterDashboard(result.data.user)}}catch(error){showMessage("message",error.message||t("loginError"),true)}finally{button.disabled=false;button.textContent=authMode==="signup"?t("create"):t("login")}
+try{let result;if(authMode==="signup"){const fullName=document.getElementById("fullName").value.trim(),artist=document.getElementById("artistName").value.trim();if(!fullName||!artist)throw new Error(t("fillFields"));result=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{full_name:fullName,artist_name:artist,account_type:document.getElementById("accountType").value,zego_referral_code:localStorage.getItem("zego-referral-code")||null}}});if(result.error)throw result.error;localStorage.removeItem("zego-referral-code");if(result.data.session)await enterDashboard(result.data.user);else showMessage("message",t("signupSuccess"))}else{result=await db.auth.signInWithPassword({email,password});if(result.error)throw result.error;await enterDashboard(result.data.user)}}catch(error){showMessage("message",error.message||t("loginError"),true)}finally{button.disabled=false;button.textContent=authMode==="signup"?t("create"):t("login")}
 }
 async function forgotPassword(){const email=document.getElementById("email").value.trim();if(!email){showMessage("message",t("fillFields"),true);return}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)showMessage("message",error.message,true);else showMessage("message",t("resetSent"))}
 async function updateNewPassword(){
