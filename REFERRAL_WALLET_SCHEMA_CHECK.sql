@@ -1,47 +1,57 @@
--- ZEGO MUSIC: referral-wallet schema inspection
--- Run this in Supabase SQL Editor and send the Results back before applying the wallet migration.
--- This is READ-ONLY: it does not create, update, or delete any data.
+-- ZEGO MUSIC: read-only database inspection for Referral Wallet
+-- Run in Supabase SQL Editor. This query does NOT change database data.
+-- It returns ONE row with all relevant schema details, including the package approval function.
 
--- 1) Relevant public tables and their columns.
-select
-  c.table_name,
-  c.ordinal_position,
-  c.column_name,
-  c.data_type,
-  c.is_nullable
-from information_schema.columns c
-where c.table_schema = 'public'
-  and (
-    c.table_name ilike '%artist%'
-    or c.table_name ilike '%package%'
-    or c.table_name ilike '%subscription%'
-    or c.table_name ilike '%payment%'
-    or c.table_name ilike '%admin%'
-    or c.table_name ilike '%referral%'
+select jsonb_pretty(
+  jsonb_build_object(
+    'tables', coalesce((
+      select jsonb_agg(
+        jsonb_build_object(
+          'table', c.table_name,
+          'column', c.column_name,
+          'type', c.data_type,
+          'nullable', c.is_nullable
+        ) order by c.table_name, c.ordinal_position
+      )
+      from information_schema.columns c
+      where c.table_schema = 'public'
+        and (
+          c.table_name ilike '%artist%'
+          or c.table_name ilike '%package%'
+          or c.table_name ilike '%subscription%'
+          or c.table_name ilike '%payment%'
+          or c.table_name ilike '%admin%'
+          or c.table_name ilike '%referral%'
+        )
+    ), '[]'::jsonb),
+    'package_approval_function', (
+      select jsonb_build_object(
+        'name', p.proname,
+        'arguments', pg_get_function_identity_arguments(p.oid),
+        'definition', pg_get_functiondef(p.oid)
+      )
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public'
+        and p.proname = 'zego_admin_review_package'
+      limit 1
+    ),
+    'related_functions', coalesce((
+      select jsonb_agg(
+        jsonb_build_object(
+          'name', p.proname,
+          'arguments', pg_get_function_identity_arguments(p.oid)
+        ) order by p.proname
+      )
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public'
+        and (
+          p.proname ilike '%package%'
+          or p.proname ilike '%subscription%'
+          or p.proname ilike '%payment%'
+          or p.proname ilike '%referral%'
+        )
+    ), '[]'::jsonb)
   )
-order by c.table_name, c.ordinal_position;
-
--- 2) Existing package approval function definition.
-select
-  p.proname as function_name,
-  pg_get_function_identity_arguments(p.oid) as arguments,
-  pg_get_functiondef(p.oid) as function_definition
-from pg_proc p
-join pg_namespace n on n.oid = p.pronamespace
-where n.nspname = 'public'
-  and p.proname = 'zego_admin_review_package';
-
--- 3) Other existing ZEGO functions related to packages, subscriptions, or payments.
-select
-  p.proname as function_name,
-  pg_get_function_identity_arguments(p.oid) as arguments
-from pg_proc p
-join pg_namespace n on n.oid = p.pronamespace
-where n.nspname = 'public'
-  and (
-    p.proname ilike '%package%'
-    or p.proname ilike '%subscription%'
-    or p.proname ilike '%payment%'
-    or p.proname ilike '%referral%'
-  )
-order by p.proname;
+) as referral_wallet_schema_report;
