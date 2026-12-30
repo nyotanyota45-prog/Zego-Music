@@ -80,42 +80,49 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}.analytics-table{width:100%;border-collapse:collapse;margin:10px 0}.analytics-table th,.analytics-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left}.analytics-muted{color:#a9b6ad;font-size:12px}
 
 
-/* Featured Music: compact four-song layout */
+/* Featured Music: compact cards so four songs fit neatly */
 #featuredMusicGrid{
  display:grid;
  grid-template-columns:repeat(4,minmax(0,1fr));
- gap:9px;
+ gap:8px;
+ align-items:start;
 }
 #featuredMusicGrid .music-feature-card{
- padding:8px;
+ min-width:0;
+ padding:7px;
  border-radius:9px;
 }
 #featuredMusicGrid .music-feature-card img{
+ display:block;
  width:100%;
+ height:105px;
  aspect-ratio:1/1;
- max-height:145px;
  object-fit:cover;
+ border-radius:7px;
 }
 #featuredMusicGrid .music-feature-card h4{
- font-size:13px;
- line-height:1.25;
- margin:7px 0 3px;
+ font-size:12px;
+ line-height:1.2;
+ margin:6px 0 2px;
  overflow-wrap:anywhere;
 }
 #featuredMusicGrid .music-feature-card small{
- font-size:11px;
- line-height:1.3;
+ font-size:10px;
+ line-height:1.25;
+ overflow-wrap:anywhere;
 }
 #featuredMusicGrid .music-feature-card button{
  width:100%;
- padding:7px 5px;
- margin-top:6px;
- font-size:11px;
+ padding:6px 4px;
+ margin-top:5px;
+ font-size:10px;
 }
 @media(max-width:600px){
- #featuredMusicGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- #featuredMusicGrid .music-feature-card{padding:7px}
- #featuredMusicGrid .music-feature-card img{max-height:125px}
+ #featuredMusicGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #featuredMusicGrid .music-feature-card{padding:6px}
+ #featuredMusicGrid .music-feature-card img{height:92px}
+ #featuredMusicGrid .music-feature-card h4{font-size:11px}
+ #featuredMusicGrid .music-feature-card button{padding:5px 3px;font-size:10px}
 }
 
 /* Compact, balanced layout across the entire platform */
