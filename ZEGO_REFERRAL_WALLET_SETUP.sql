@@ -135,7 +135,11 @@ begin
     raise exception 'Subscription status changed; refresh and try again';
   end if;
 
-  if p_decision = 'approve' and v_package_code = 'solo' and v_amount = 30000 then
+  if p_decision = 'approve' and v_package_code = 'solo' and v_amount = 30000
+     and exists (
+       select 1 from public.artist_profiles ap
+       where ap.id = v_user_id and lower(ap.account_type) = 'artist'
+     ) then
     select coalesce(raw_user_meta_data->>'zego_referral_code','')
       into v_referral_code
     from auth.users
