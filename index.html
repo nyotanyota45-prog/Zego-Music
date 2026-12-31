@@ -452,8 +452,7 @@ footer{padding:24px}
 <label data-t="fullAudio">Wimbo mzima (kwa maktaba yako)</label>
 <input id="audioFile" type="file" accept="audio/*">
 <label data-t="previewAudio">Preview ya mashabiki</label>
-<input id="previewFile" type="file" accept="audio/*">
-<small data-t="previewHelp">Chagua kipande kifupi cha wimbo kwa ajili ya kusikilizwa na mashabiki.</small>
+<p data-t="previewHelp">ZEGO itatengeneza preview ya sekunde 30 moja kwa moja kutoka kwenye wimbo mzima.</p>
 <hr>
 <label data-t="songPrice">Bei ya wimbo (TSh)</label>
 <input id="songPrice" type="number" min="0" step="100" placeholder="Mfano: 2000">
@@ -963,10 +962,30 @@ let releaseTrackCounter=0;
 function addReleaseTrack(){
  const host=document.getElementById("releaseTracks"),n=++releaseTrackCounter,row=document.createElement("div");
  row.className="card release-track-row";row.style.margin="12px 0";
- row.innerHTML=`<h3>Track ${host.children.length+1}</h3><label>Jina la wimbo</label><input class="rt-title" placeholder="Song title" required><label>Wimbo mzima</label><input class="rt-audio" type="file" accept="audio/*" required><label>Preview ya mashabiki</label><input class="rt-preview" type="file" accept="audio/*" required><button type="button" class="danger" onclick="this.parentElement.remove();renumberReleaseTracks()">Ondoa wimbo</button>`;
+ row.innerHTML=`<h3>Track ${host.children.length+1}</h3><label>Jina la wimbo</label><input class="rt-title" placeholder="Song title" required><label>Wimbo mzima</label><input class="rt-audio" type="file" accept="audio/*" required><p>ZEGO itatengeneza preview ya sekunde 30 moja kwa moja kutoka kwenye wimbo mzima.</p><button type="button" class="danger" onclick="this.parentElement.remove();renumberReleaseTracks()">Ondoa wimbo</button>`;
  host.appendChild(row);renumberReleaseTracks();
 }
 function renumberReleaseTracks(){document.querySelectorAll(".release-track-row h3").forEach((h,i)=>h.textContent="Track "+(i+1));}
+async function createZegoPreview(file){
+ if(!file||!file.type.startsWith("audio/"))throw new Error(lang==="sw"?"Chagua faili sahihi la wimbo.":"Choose a valid song file.");
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)throw new Error(lang==="sw"?"Kifaa hiki hakiwezi kutengeneza preview moja kwa moja. Jaribu browser nyingine.":"This browser cannot create previews automatically. Try another browser.");
+ let context;
+ try{
+  context=new AudioContextClass();
+  const buffer=await context.decodeAudioData(await file.arrayBuffer());
+  const seconds=Math.min(30,buffer.duration);
+  if(!Number.isFinite(seconds)||seconds<=0)throw new Error(lang==="sw"?"Wimbo hauwezi kusomwa.":"The audio file could not be decoded.");
+  const sampleRate=44100,channels=Math.min(2,buffer.numberOfChannels),frames=Math.ceil(seconds*sampleRate),bytesPerSample=2;
+  const dataSize=frames*channels*bytesPerSample,wav=new ArrayBuffer(44+dataSize),view=new DataView(wav);
+  const write=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i))};
+  write(0,"RIFF");view.setUint32(4,36+dataSize,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*channels*bytesPerSample,true);view.setUint16(32,channels*bytesPerSample,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,dataSize,true);
+  const sourceChannels=Array.from({length:channels},(_,i)=>buffer.getChannelData(i)),ratio=buffer.sampleRate/sampleRate;let offset=44;
+  for(let i=0;i<frames;i++){const pos=Math.min(buffer.length-1,Math.floor(i*ratio));for(let c=0;c<channels;c++){const sample=Math.max(-1,Math.min(1,sourceChannels[c][pos]||0));view.setInt16(offset,sample<0?sample*32768:sample*32767,true);offset+=2}}
+  return new File([wav],(file.name.replace(/\.[^.]+$/,"")||"song")+"-preview.wav",{type:"audio/wav"});
+ }catch(error){throw new Error(error.message|| (lang==="sw"?"Imeshindikana kutengeneza preview. Tumia MP3 au WAV.":"Could not create the preview. Try an MP3 or WAV file."))}
+ finally{if(context)await context.close().catch(()=>{})}
+}
 async function validatePreviewDuration(file){
  return new Promise(resolve=>{
   const url=URL.createObjectURL(file),audio=new Audio();
@@ -982,14 +1001,14 @@ const selectedReleaseType=document.getElementById("releaseType")?.value||"single
 if(selectedReleaseType!=="single")return uploadReleaseBundle(selectedReleaseType);
 if(!(await zegoHasActivePackage())){showMessage("uploadMessage","Unahitaji kifurushi kilichoidhinishwa kabla ya kupakia. Fungua sehemu ya Vifurushi Vyangu.",true);const packageNav=[...document.querySelectorAll("nav button")].find(b=>b.textContent.includes("Vifurushi Vyangu"));openTab("packagesTab",packageNav);await zegoLoadPackage();return}
 const isLabel=String(currentProfile?.account_type||"").toLowerCase()==="label",selectedLabelArtist=isLabel?document.getElementById("labelUploadArtist").value:"";if(isLabel&&!selectedLabelArtist){showMessage("uploadMessage","Chagua msanii wa Label kwanza.",true);return}
-const title=document.getElementById("songTitle").value.trim(),genre=document.getElementById("genre").value,file=document.getElementById("audioFile").files[0],preview=document.getElementById("previewFile").files[0],cover=document.getElementById("coverFile").files[0],priceValue=document.getElementById("songPrice").value,button=document.getElementById("uploadButton");
-if(!title||!file||!preview||!cover){showMessage("uploadMessage",t("fillFields"),true);return}if(!file.type.startsWith("audio/")||!preview.type.startsWith("audio/")){showMessage("uploadMessage",t("audioOnly"),true);return}if(!(await validatePreviewDuration(preview))){showMessage("uploadMessage",lang==="sw"?"Preview lazima iwe sauti halali isiyozidi sekunde 30. Tafadhali kata kipande cha sekunde 30 kabla ya kupakia.":"Preview must be a valid audio file no longer than 30 seconds. Please trim it to 30 seconds before uploading.",true);return}if(priceValue!==""&&(!Number.isFinite(Number(priceValue))||Number(priceValue)<0)){showMessage("uploadMessage",lang==="sw"?"Bei si sahihi.":"Invalid price.",true);return}const validation=await validateCover(cover);if(!validation.valid){showMessage("uploadMessage",validation.message,true);return}
+const title=document.getElementById("songTitle").value.trim(),genre=document.getElementById("genre").value,file=document.getElementById("audioFile").files[0],cover=document.getElementById("coverFile").files[0],priceValue=document.getElementById("songPrice").value,button=document.getElementById("uploadButton");
+if(!title||!file||!cover){showMessage("uploadMessage",t("fillFields"),true);return}if(!file.type.startsWith("audio/")){showMessage("uploadMessage",t("audioOnly"),true);return}if(priceValue!==""&&(!Number.isFinite(Number(priceValue))||Number(priceValue)<0)){showMessage("uploadMessage",lang==="sw"?"Bei si sahihi.":"Invalid price.",true);return}const validation=await validateCover(cover);if(!validation.valid){showMessage("uploadMessage",validation.message,true);return}
 const urls={boomplay_url:cleanUrl(document.getElementById("boomplayUrl").value),spotify_url:cleanUrl(document.getElementById("spotifyUrl").value),apple_music_url:cleanUrl(document.getElementById("appleUrl").value),youtube_music_url:cleanUrl(document.getElementById("youtubeUrl").value)};
 for(const id of ["boomplayUrl","spotifyUrl","appleUrl","youtubeUrl"]){const value=document.getElementById(id).value.trim();if(value&&!cleanUrl(value)){showMessage("uploadMessage",lang==="sw"?"Moja ya link ulizoingiza si sahihi.":"One of the URLs is invalid.",true);return}}
 button.disabled=true;button.textContent=t("wait");let audioPath=null,previewPath=null,coverPath=null;
-try{const folder=currentUser.id+"/"+Date.now(),ext=f=>f.name.includes(".")?safeName(f.name.split(".").pop()):"audio";audioPath=folder+"-"+safeName(title)+"-full."+ext(file);previewPath=folder+"-"+safeName(title)+"-preview."+ext(preview);coverPath=folder+"-"+safeName(title)+"-cover."+ext(cover);const uploadOne=async(path,f)=>{const result=await db.storage.from(BUCKET_NAME).upload(path,f,{cacheControl:"3600",upsert:false,contentType:f.type});if(result.error)throw result.error};await uploadOne(audioPath,file);await uploadOne(previewPath,preview);await uploadOne(coverPath,cover);
+try{showMessage("uploadMessage",lang==="sw"?"Inatengeneza preview ya sekunde 30...":"Creating the 30-second preview...");const preview=await createZegoPreview(file);const folder=currentUser.id+"/"+Date.now(),ext=f=>f.name.includes(".")?safeName(f.name.split(".").pop()):"audio";audioPath=folder+"-"+safeName(title)+"-full."+ext(file);previewPath=folder+"-"+safeName(title)+"-preview.wav";coverPath=folder+"-"+safeName(title)+"-cover."+ext(cover);const uploadOne=async(path,f)=>{const result=await db.storage.from(BUCKET_NAME).upload(path,f,{cacheControl:"3600",upsert:false,contentType:f.type});if(result.error)throw result.error};await uploadOne(audioPath,file);await uploadOne(previewPath,preview);await uploadOne(coverPath,cover);
 const selectedArtist=isLabel?((await db.from("zego_label_artists").select("id,artist_name").eq("id",selectedLabelArtist).eq("label_user_id",currentUser.id).single()).data):null;if(isLabel&&!selectedArtist)throw new Error("Msanii wa Label hakupatikana. Refresh kisha jaribu tena.");
-const {error:dbError}=await db.from("tracks").insert({user_id:currentUser.id,artist_name:isLabel?selectedArtist.artist_name:currentProfile.artist_name,label_artist_id:isLabel?selectedArtist.id:null,account_type:currentProfile.account_type,song_title:title,genre:genre,audio_path:audioPath,preview_path:previewPath,cover_path:coverPath,price_tsh:Number(priceValue||0),...urls,status:"pending",created_at:new Date().toISOString()});if(dbError)throw dbError;showMessage("uploadMessage",t("uploadSuccess"));["songTitle","audioFile","previewFile","coverFile","songPrice","boomplayUrl","spotifyUrl","appleUrl","youtubeUrl"].forEach(id=>document.getElementById(id).value="");document.getElementById("coverPreview").innerHTML="";if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null}await loadLibrary();await loadPublicTracks()
+const {error:dbError}=await db.from("tracks").insert({user_id:currentUser.id,artist_name:isLabel?selectedArtist.artist_name:currentProfile.artist_name,label_artist_id:isLabel?selectedArtist.id:null,account_type:currentProfile.account_type,song_title:title,genre:genre,audio_path:audioPath,preview_path:previewPath,cover_path:coverPath,price_tsh:Number(priceValue||0),...urls,status:"pending",created_at:new Date().toISOString()});if(dbError)throw dbError;showMessage("uploadMessage",t("uploadSuccess"));["songTitle","audioFile","coverFile","songPrice","boomplayUrl","spotifyUrl","appleUrl","youtubeUrl"].forEach(id=>document.getElementById(id).value="");document.getElementById("coverPreview").innerHTML="";if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null}await loadLibrary();await loadPublicTracks()
 }catch(error){const paths=[audioPath,previewPath,coverPath].filter(Boolean);if(paths.length)await db.storage.from(BUCKET_NAME).remove(paths);showMessage("uploadMessage",error.message,true)}finally{button.disabled=false;button.textContent=t("uploadButton")}
 }
 
@@ -1002,9 +1021,8 @@ async function uploadReleaseBundle(releaseType){
  if(!releaseTitle||!cover||rows.length<(releaseType==="ep"?2:2)){showMessage("uploadMessage","Jaza jina la release, cover na angalau nyimbo mbili.",true);return;}
  if(!Number.isFinite(price)||price<0){showMessage("uploadMessage","Bei si sahihi.",true);return;}
  const validation=await validateCover(cover);if(!validation.valid){showMessage("uploadMessage",validation.message,true);return;}
- const tracks=rows.map((row)=>({title:row.querySelector(".rt-title").value.trim(),audio:row.querySelector(".rt-audio").files[0],preview:row.querySelector(".rt-preview").files[0]}));
- if(tracks.some(x=>!x.title||!x.audio||!x.preview||!x.audio.type.startsWith("audio/")||!x.preview.type.startsWith("audio/"))){showMessage("uploadMessage","Kila track inahitaji jina, wimbo mzima na preview ya sauti.",true);return;}
- for(const item of tracks){if(!(await validatePreviewDuration(item.preview))){showMessage("uploadMessage","Preview ya kila track lazima iwe sauti halali isiyozidi sekunde 30. Kata preview ndefu kisha ujaribu tena.",true);return;}}
+ const tracks=rows.map((row)=>({title:row.querySelector(".rt-title").value.trim(),audio:row.querySelector(".rt-audio").files[0]}));
+ if(tracks.some(x=>!x.title||!x.audio||!x.audio.type.startsWith("audio/"))){showMessage("uploadMessage","Kila track inahitaji jina na faili la wimbo mzima.",true);return;}
  const button=document.getElementById("uploadButton"),paths=[];button.disabled=true;button.textContent="Inapakia...";
  try{
   let artistName=currentProfile.artist_name,labelArtistId=null;
@@ -1014,8 +1032,8 @@ async function uploadReleaseBundle(releaseType){
   const {data:release,error:releaseError}=await db.from("music_releases").insert({user_id:currentUser.id,artist_name:artistName,release_title:releaseTitle,release_type:releaseType,genre,cover_path:coverPath,price_tsh:price,status:"pending"}).select("id").single();if(releaseError)throw releaseError;
   const records=[];
   for(let i=0;i<tracks.length;i++){
-   const item=tracks[i],base=currentUser.id+"/"+stamp+"-"+(i+1)+"-"+safeName(item.title),audioPath=base+"-full."+ext(item.audio),previewPath=base+"-preview."+ext(item.preview);
-   await uploadOne(audioPath,item.audio);await uploadOne(previewPath,item.preview);
+   const item=tracks[i],base=currentUser.id+"/"+stamp+"-"+(i+1)+"-"+safeName(item.title),audioPath=base+"-full."+ext(item.audio),previewPath=base+"-preview.wav",preview=await createZegoPreview(item.audio);
+   await uploadOne(audioPath,item.audio);await uploadOne(previewPath,preview);
    records.push({user_id:currentUser.id,artist_name:artistName,label_artist_id:labelArtistId,account_type:currentProfile.account_type,song_title:item.title,genre,audio_path:audioPath,preview_path:previewPath,cover_path:coverPath,price_tsh:price,release_id:release.id,track_number:i+1,status:"pending",created_at:new Date().toISOString()});
   }
   const {error:tracksError}=await db.from("tracks").insert(records);if(tracksError)throw tracksError;
