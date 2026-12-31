@@ -1117,18 +1117,20 @@ function searchZego(value){
 }
 
 /* PUBLIC MUSIC: RPC RETURNS PUBLIC METADATA ONLY; NEVER REQUEST FULL AUDIO PATH */
-function renderMusicHighlights(featured,trending){
+function renderMusicHighlights(featured,trending,publicTracks=[]){
  const featuredBox=document.getElementById("featuredMusicGrid"),trendingBox=document.getElementById("trendingMusicGrid");
+ const fullById=new Map((publicTracks||[]).map(item=>[String(item.id),item]));
+ const enrich=items=>(items||[]).map(item=>{const full=fullById.get(String(item.id))||{};return {...full,...item,price_tsh:item.price_tsh??full.price_tsh,song_title:item.song_title||full.song_title,artist_name:item.artist_name||full.artist_name,cover_path:item.cover_path||full.cover_path,preview_path:item.preview_path||full.preview_path}});
  const render=(box,items,empty,showCount=false)=>{if(!box)return;box.innerHTML="";if(!items.length){box.textContent=empty;return}
  items.forEach((track,index)=>{const card=document.createElement("div");card.className="music-feature-card";const img=document.createElement("img");img.alt="Song cover";if(track.cover_path){getZegoSignedUrl(track.cover_path,3600).then(r=>{if(!r.error)img.src=r.data.signedUrl})}
  const title=document.createElement("h4");title.textContent=track.song_title||"Untitled";const artist=document.createElement("small");artist.textContent=track.artist_name||"ZEGO Artist";const play=document.createElement("button");play.textContent="▶ "+(lang==="sw"?"Sikiliza":"Listen");play.disabled=!track.preview_path;play.onclick=()=>playTrack(track.preview_path,(track.song_title||"")+" — Preview",track.id,30);
- card.append(img,title,artist);if(showCount){const count=document.createElement("small");count.textContent=(track.play_count||0).toLocaleString()+" "+(lang==="sw"?"plays":"plays");card.appendChild(count)}card.appendChild(play);const buy=document.createElement("button");buy.className="secondary";buy.dataset.zegoBuyFull="1";buy.textContent=lang==="sw"?"NUNUA WIMBO KAMILI":"BUY FULL SONG";buy.disabled=Number(track.price_tsh||0)<=0;buy.onclick=()=>startTrackPurchase(track);card.appendChild(buy);box.appendChild(card)})
+ card.append(img,title,artist);if(showCount){const count=document.createElement("small");count.textContent=(track.play_count||0).toLocaleString()+" "+(lang==="sw"?"plays":"plays");card.appendChild(count)}card.appendChild(play);const buy=document.createElement("button");buy.className="secondary";buy.dataset.zegoBuyFull="1";buy.textContent=lang==="sw"?"NUNUA WIMBO KAMILI":"BUY FULL SONG";buy.disabled=!track.id||!Number.isFinite(Number(track.price_tsh))||Number(track.price_tsh)<=0;buy.onclick=()=>startTrackPurchase(track);card.appendChild(buy);box.appendChild(card)})
  };
- render(featuredBox,featured,lang==="sw"?"Hakuna nyimbo za Featured kwa sasa.":"No featured tracks yet.");
- render(trendingBox,trending,lang==="sw"?"Trending itaonekana baada ya preview kusikilizwa.":"Trending will appear after previews are played.",true);
+ render(featuredBox,enrich(featured),lang==="sw"?"Hakuna nyimbo za Featured kwa sasa.":"No featured tracks yet.");
+ render(trendingBox,enrich(trending),lang==="sw"?"Trending itaonekana baada ya preview kusikilizwa.":"Trending will appear after previews are played.",true);
 }
 async function loadMusicHighlights(tracks){
- try{const [f,t]=await Promise.all([db.rpc("zego_get_featured_tracks"),db.rpc("zego_get_trending_tracks")]);if(f.error)throw f.error;renderMusicHighlights(f.data||[],t.error?[]:(t.data||[]));if(t.error){const box=document.getElementById("trendingMusicGrid");if(box)box.textContent="Trending setup: "+t.error.message}}
+ try{const [f,t]=await Promise.all([db.rpc("zego_get_featured_tracks"),db.rpc("zego_get_trending_tracks")]);if(f.error)throw f.error;renderMusicHighlights(f.data||[],t.error?[]:(t.data||[]),tracks||[]);if(t.error){const box=document.getElementById("trendingMusicGrid");if(box)box.textContent="Trending setup: "+t.error.message}}
  catch(e){const box=document.getElementById("featuredMusicGrid");if(box)box.textContent="Could not load Featured: "+e.message}
 }
 async function loadPublicTracks(){
