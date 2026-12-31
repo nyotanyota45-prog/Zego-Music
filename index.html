@@ -806,7 +806,7 @@ const packageHeading=document.querySelector("#packagesTab h2");
 if(packageTabButton)packageTabButton.textContent=packageTitle;if(packageHeading)packageHeading.textContent=packageTitle;
 const packageChoice=document.getElementById("zegoPackageChoice");
 if(packageChoice){const period=lang==="en"?"/ Year":"/ mwaka";[...packageChoice.options].forEach(option=>{const names={solo:"Solo",label_starter:"Label Starter",label_pro:"Label Pro",enterprise:"Enterprise"};const amounts={solo:"30,000",label_starter:"100,000",label_pro:"180,000",enterprise:"300,000"};option.textContent=names[option.value]+" — TSh "+amounts[option.value]+" "+period})}
-document.getElementById("language").value=lang;
+document.getElementById("language").value=lang;document.querySelectorAll("[data-zego-buy-full]").forEach(button=>{button.textContent=lang==="sw"?"NUNUA WIMBO KAMILI":"BUY FULL SONG"});
 document.getElementById("authTitle").textContent=authMode==="signup"?t("create"):t("login");
 document.getElementById("authButton").textContent=authMode==="signup"?t("create"):t("login");
 updateSwitchText();localStorage.setItem("zego-language",lang);translateLiveText();startLanguageObserver();if(currentUser){zegoLoadPackage();if(document.getElementById("artistEarningsMessage"))loadArtistEarnings();if(document.getElementById("adminRevenueMessage")&&!document.getElementById("adminTab")?.classList.contains("hidden"))loadAdminRevenueSummary();}
@@ -1122,7 +1122,7 @@ function renderMusicHighlights(featured,trending){
  const render=(box,items,empty,showCount=false)=>{if(!box)return;box.innerHTML="";if(!items.length){box.textContent=empty;return}
  items.forEach((track,index)=>{const card=document.createElement("div");card.className="music-feature-card";const img=document.createElement("img");img.alt="Song cover";if(track.cover_path){getZegoSignedUrl(track.cover_path,3600).then(r=>{if(!r.error)img.src=r.data.signedUrl})}
  const title=document.createElement("h4");title.textContent=track.song_title||"Untitled";const artist=document.createElement("small");artist.textContent=track.artist_name||"ZEGO Artist";const play=document.createElement("button");play.textContent="▶ "+(lang==="sw"?"Sikiliza":"Listen");play.disabled=!track.preview_path;play.onclick=()=>playTrack(track.preview_path,(track.song_title||"")+" — Preview",track.id,30);
- card.append(img,title,artist);if(showCount){const count=document.createElement("small");count.textContent=(track.play_count||0).toLocaleString()+" "+(lang==="sw"?"plays":"plays");card.appendChild(count)}card.appendChild(play);box.appendChild(card)})
+ card.append(img,title,artist);if(showCount){const count=document.createElement("small");count.textContent=(track.play_count||0).toLocaleString()+" "+(lang==="sw"?"plays":"plays");card.appendChild(count)}card.appendChild(play);const buy=document.createElement("button");buy.className="secondary";buy.dataset.zegoBuyFull="1";buy.textContent=lang==="sw"?"NUNUA WIMBO KAMILI":"BUY FULL SONG";buy.disabled=Number(track.price_tsh||0)<=0;buy.onclick=()=>startTrackPurchase(track);card.appendChild(buy);box.appendChild(card)})
  };
  render(featuredBox,featured,lang==="sw"?"Hakuna nyimbo za Featured kwa sasa.":"No featured tracks yet.");
  render(trendingBox,trending,lang==="sw"?"Trending itaonekana baada ya preview kusikilizwa.":"Trending will appear after previews are played.",true);
