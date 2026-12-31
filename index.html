@@ -1035,9 +1035,11 @@ async function loadPublicArtistProfiles(){
  box.innerHTML="";
  try{
   const {data,error}=await db.rpc("zego_public_artist_profiles");if(error)throw error;
+  const {data:adminData,error:adminError}=await db.rpc("zego_public_admin_profile");if(adminError)throw adminError;
+  const combinedProfiles=[...(data||[]),...(adminData||[]).filter(admin=>!(data||[]).some(a=>String(a.id)===String(admin.id)))];
   const {data:goldData,error:goldError}=await db.rpc("zego_public_gold_ambassador_profiles");if(goldError)console.warn("Gold Ambassador badge lookup:",goldError.message);
   const goldIds=new Set((goldData||[]).map(x=>String(x.id)));
-  publicArtistCache=(data||[]).map(a=>({...a,is_gold_ambassador:goldIds.has(String(a.id))}));
+  publicArtistCache=combinedProfiles.map(a=>({...a,is_gold_ambassador:goldIds.has(String(a.id))}));
   publicArtistCache.forEach(a=>{
    const card=document.createElement("div");card.className="artist-card";
    const open=document.createElement("button");open.type="button";open.className="artist-open";open.setAttribute("aria-label","Fungua profile ya "+(a.artist_name||"msanii"));
