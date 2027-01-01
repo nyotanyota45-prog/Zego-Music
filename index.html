@@ -348,8 +348,8 @@ header .logo img{display:block;width:280px;height:auto;max-width:62vw;object-fit
 <label data-t="paymentReference">Transaction ID / Namba ya kumbukumbu (ikiwa umelipa)</label>
 <input id="zegoPaymentReference" placeholder="Weka Transaction ID">
 <button id="zegoRequestButton" onclick="zegoRequestPackage()" data-t="requestPackage">Tuma ombi la kifurushi</button>
-<button type="button" class="secondary" id="zegoDemoPaymentButton" onclick="zegoRunPaymentDemo()">Jaribu malipo ya DEMO (bila pesa)</button>
-<p id="zegoDemoPaymentMessage" class="notice hidden" aria-live="polite"></p>
+
+
 <p data-t="packageReviewInfo">Ombi lako litaonekana kwa Admin na litakaguliwa. Kifurushi kitawezeshwa baada ya Admin kuthibitisha malipo halisi. Kwa sasa sehemu hii ni DEMO; usitume fedha.</p>
 <div id="zegoPackageMessage"></div>
 </div>
@@ -1355,16 +1355,6 @@ try{const now=new Date().toISOString();const active=await db.from("artist_subscr
 const pending=await db.from("artist_subscriptions").select("package_code,amount_tsh").eq("user_id",currentUser.id).eq("status","pending").order("created_at",{ascending:false}).limit(1).maybeSingle();if(pending.error)throw pending.error;if(pending.data){const pkg=ZEGO_PACKAGES[pending.data.package_code];status.textContent=t("packagePending")+": "+(pkg?pkg.name:pending.data.package_code)+" — TSh "+Number(pending.data.amount_tsh).toLocaleString();button.disabled=true;return}
 const rejected=await db.from("artist_subscriptions").select("id").eq("user_id",currentUser.id).eq("status","rejected").limit(1).maybeSingle();if(rejected.error)throw rejected.error;status.textContent=rejected.data?t("previousRejected"):t("noApprovedPackage");button.disabled=false
 }catch(e){status.textContent=t("packageReadError")+": "+e.message;button.disabled=false}
-}
-function zegoRunPaymentDemo(){
- const message=document.getElementById("zegoDemoPaymentMessage");
- const reference=document.getElementById("zegoPaymentReference");
- const code=document.getElementById("zegoPackageChoice").value;
- const pkg=ZEGO_PACKAGES[code];
- if(!currentUser){message.classList.remove("hidden");message.textContent="Ingia kwanza kwenye akaunti ya msanii ili kujaribu DEMO.";return}
- if(reference)reference.value="DEMO20270101ABC";
- message.classList.remove("hidden");
- message.textContent="MAJARIBIO YAMEKAMILIKA: Ombi la mfano la "+(pkg?pkg.name:code)+" — TSh "+(pkg?Number(pkg.amount).toLocaleString():"")+". Hili ni jaribio la kuonyesha hatua za malipo tu; halijatumwa kwa Admin, halijahifadhiwa kama malipo, na halibadilishi kifurushi cha akaunti yako. Usitume fedha.";
 }
 async function zegoRequestPackage(){if(!currentUser)return;const button=document.getElementById("zegoRequestButton"),code=document.getElementById("zegoPackageChoice").value,pkg=ZEGO_PACKAGES[code];if(!pkg)return;button.disabled=true;try{const {error}=await db.from("artist_subscriptions").insert({user_id:currentUser.id,package_code:code,amount_tsh:pkg.amount,payment_reference:document.getElementById("zegoPaymentReference").value.trim()||null,status:"pending"});if(error)throw error;document.getElementById("zegoPaymentReference").value="";document.getElementById("zegoPackageMessage").textContent=t("packageRequestSent");await zegoLoadPackage()}catch(e){document.getElementById("zegoPackageMessage").textContent="Hitilafu: "+e.message;button.disabled=false}
 }
