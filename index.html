@@ -338,10 +338,17 @@ header .logo img{display:block;width:280px;height:auto;max-width:62vw;object-fit
 <option value="label_pro">Label Pro — TSh 180,000 / mwaka</option>
 <option value="enterprise">Enterprise — TSh 300,000 / mwaka</option>
 </select>
-<label data-t="paymentReference">Namba ya kumbukumbu ya malipo (ikiwa unayo)</label>
-<input id="zegoPaymentReference" placeholder="Payment reference">
-<button id="zegoRequestButton" onclick="zegoRequestPackage()" data-t="requestPackage">Omba kifurushi</button>
-<p data-t="packageReviewInfo">Ombi litakaguliwa na ZEGO DIGITAL MUSIC. Kupakia nyimbo kutafunguliwa baada ya malipo kuthibitishwa na kifurushi kuidhinishwa. Usitume malipo kwa namba ambayo haijatolewa rasmi na ZEGO DIGITAL MUSIC.</p>
+<div class="panel" style="margin:14px 0;background:#0b120d">
+<h3 class="green">JINSI YA KULIPIA / PAYMENT INSTRUCTIONS</h3>
+<p><strong>Mtandao:</strong> M-Pesa / Airtel Money / Mixx by Yas</p>
+<p><strong>Namba ya mfano:</strong> <span class="green" style="font-size:20px;font-weight:900">0000000000</span></p>
+<p><strong>Jina la akaunti:</strong> ZEGO MUSIC (DEMO)</p>
+<p class="notice error"><strong>DEMO PEKEE:</strong> Namba hii si akaunti halisi ya malipo. USITUME FEDHA. Namba rasmi itawekwa baada ya ZEGO kupata akaunti ya biashara.</p>
+</div>
+<label data-t="paymentReference">Transaction ID / Namba ya kumbukumbu (ikiwa umelipa)</label>
+<input id="zegoPaymentReference" placeholder="Weka Transaction ID">
+<button id="zegoRequestButton" onclick="zegoRequestPackage()" data-t="requestPackage">Tuma ombi la kifurushi</button>
+<p data-t="packageReviewInfo">Ombi lako litaonekana kwa Admin na litakaguliwa. Kifurushi kitawezeshwa baada ya Admin kuthibitisha malipo halisi. Kwa sasa sehemu hii ni DEMO; usitume fedha.</p>
 <div id="zegoPackageMessage"></div>
 </div>
 
